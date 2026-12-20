@@ -22,7 +22,7 @@
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f4);--sub:light-dark(#5c5c66,#a3a3ad);
@@ -261,7 +261,7 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 --num:"Lora","Hiragino Mincho ProN",Georgia,serif;
 --r:22px;--shadow:light-dark(0 1px 2px #0000000a,0 0 0 #0000);
 }
-body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+body{font-family:"Lora","Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
 .n,.sum b,.kv b,li .r b,.cap b,.br .v b,.yr b,#mini b{font-feature-settings:"tnum","lnum";letter-spacing:-.01em}
 #amt,.hero .big{font-feature-settings:"lnum";letter-spacing:-.02em}
 button{transition:transform .12s ease,background-color .15s,opacity .15s}
@@ -390,7 +390,7 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
 #amt::before{font-family:var(--num);font-weight:500}
 #cam{background:none;box-shadow:none;color:var(--sub);height:30px;padding:0 10px;font-size:13px;gap:5px}
 #cam svg{width:16px;height:16px}
-#cam span{font:600 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+#cam span{font:600 13px "Lora","Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
 #cam[data-on=true]{background:var(--card);color:var(--ink)}
 .cats{gap:6px}
 .cats button{flex-direction:column;gap:3px;height:58px;border-radius:16px;background:var(--surface);box-shadow:none;font-size:12px;font-weight:600;color:var(--sub)}
@@ -406,7 +406,7 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
 .pad button:active::before{opacity:1;transform:none}
 .pad button:active{transform:none}
 .pad{isolation:isolate}
-#save{display:block;width:100%;height:56px;margin-top:8px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 17px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;letter-spacing:.02em;box-shadow:0 6px 20px light-dark(#0000002a,#0000)}
+#save{display:block;width:100%;height:56px;margin-top:8px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 17px "Lora","Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;letter-spacing:.02em;box-shadow:0 6px 20px light-dark(#0000002a,#0000)}
 #save:disabled{background:var(--card);color:var(--sub);box-shadow:none;opacity:1}
 /* 押したときの反応 */
 .pad button::before{background:light-dark(#11111421,#ffffff2b);inset:2px 14%;transition:opacity .22s ease-out,transform .22s ease-out}
@@ -560,7 +560,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '15';
+const APP_VERSION = '16';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
