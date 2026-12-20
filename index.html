@@ -207,12 +207,13 @@ nav button[aria-current=page]::after{content:"";position:absolute;left:30%;right
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #loading{padding:60px 0;text-align:center;color:var(--sub)}
 #lock{padding:40px 0}
-#dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;background:#0008;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-#dlg .box{width:100%;max-width:528px;background:var(--bg);border-radius:20px;padding:20px}
-#dlg h2{margin:0 0 4px;font-size:20px}
-#dlg li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-#dlg li .t{flex:1}#dlg li .t b{display:block;font-size:15px}#dlg li .t small{display:block}
-#dlg li .r{text-align:right}#dlg li .r b{display:block;font:700 17px var(--num)}#dlg li .r small{display:inline-flex;align-items:center;gap:5px}
+#dlg,#cdlg{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;background:#0008;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#dlg .box,#cdlg .box{width:100%;max-width:528px;background:var(--bg);border-radius:20px;padding:20px}
+#dlg h2,#cdlg h2{margin:0 0 4px;font-size:20px}
+#dlg li,#cdlg li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+#dlg li .t,#cdlg li .t{flex:1}#dlg li .t b,#cdlg li .t b{display:block;font-size:15px}#dlg li .t small,#cdlg li .t small{display:block}
+#dlg li .r,#cdlg li .r{text-align:right}#dlg li .r b,#cdlg li .r b{display:block;font:700 17px var(--num)}
+.btn.red{background:light-dark(#c0262d,#ff7b7f);color:light-dark(#fff,#0b0b10)}#dlg li .r small{display:inline-flex;align-items:center;gap:5px}
 input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:44px;line-height:44px}
 input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 #lock input{display:block;width:100%;height:52px;font-size:18px;color:var(--ink);background:var(--card);border:0;border-radius:14px;padding:0 16px;margin-top:16px}
@@ -232,7 +233,7 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
   nav button[aria-current=page]{background:var(--card)}
   nav button[aria-current=page]::after{display:none}
   #toast{bottom:28px;left:calc(50% + 110px)}
-  #dlg{place-items:center}
+  #dlg,#cdlg{place-items:center}
   #v-input{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:40px;align-items:start}
   #v-input .form{position:sticky;top:24px}
   .pad{max-height:300px;min-height:260px;flex:none}
@@ -313,6 +314,13 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
   <button class="btn o" id="dcancel">やめる（保存しない）</button>
   <button class="btn" id="dforce">それでも保存する</button>
 </div></div>
+<div id="cdlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="cttl" aria-describedby="cmsg"><div class="box">
+  <h2 id="cttl">この明細を削除しますか？</h2>
+  <p id="cmsg" class="sub">削除すると元に戻せません。</p>
+  <ul id="clist"></ul>
+  <button class="btn red" id="cyes">削除する</button>
+  <button class="btn o" id="cno">やめる</button>
+</div></div>
 <div id="scan" hidden><p>レシートを読み取っています…<br><small>数秒かかります</small></p></div>
 
 <script>
@@ -384,7 +392,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '12';
+const APP_VERSION = '13';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -591,10 +599,20 @@ function askDup(list, e) {
 $('#dforce').addEventListener('click', () => { $('#dlg').hidden = true; if (dupEntry) save(Object.assign({}, dupEntry, { force: true })); dupEntry = null; });
 $('#dcancel').addEventListener('click', () => { $('#dlg').hidden = true; dupEntry = null; toast('保存をやめました'); });
 $('#cancel').addEventListener('click', () => { resetForm(); go('list'); });
+// 削除はすぐに実行せず、確認画面を出す
 $('#del').addEventListener('click', () => {
-  const b = $('#del');
-  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当に削除'; setTimeout(() => { b.dataset.sure = ''; b.textContent = '削除'; }, 3000); return; }
-  b.dataset.sure = ''; b.textContent = '削除';
+  if (ui.busy || !ui.editId) return;
+  const x = S.entries.find(e => e.id === ui.editId); if (!x) return;
+  $('#clist').innerHTML = `<li>${ptag(x.payer)}<span class="t"><b>${dayLabel(x.date)} ${esc(x.cat)}</b><small>${esc(x.memo || 'メモなし')}</small></span><span class="r"><b>${yen(x.amount)}</b></span></li>`;
+  $('#cmsg').textContent = '削除すると元に戻せません。' + (x.receipt ? 'レシートの写真もゴミ箱に移ります。' : '');
+  $('#cdlg').hidden = false; $('#cno').focus();
+});
+const closeDel = () => { $('#cdlg').hidden = true; $('#del').focus(); };
+$('#cno').addEventListener('click', closeDel);
+$('#cdlg').addEventListener('click', e => { if (e.target.id === 'cdlg') closeDel(); }); // 外側をタップしてもやめる
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cdlg').hidden) { e.stopImmediatePropagation(); closeDel(); } }, true);
+$('#cyes').addEventListener('click', () => {
+  $('#cdlg').hidden = true;
   ui.busy = true; renderInput();
   api('deleteEntry', ui.editId).then(d => { take(d); ui.busy = false; resetForm(); toast('削除しました'); go('list'); }).catch(fail);
 });
@@ -698,7 +716,7 @@ matchMedia('(min-width:900px)').addEventListener('change', () => { if (!document
 $('#recent').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) edit(b.dataset.id); });
 // キーボード入力（PC）：数字で金額、Enterで保存、Backspaceで1文字消す、Escで金額を消す
 document.addEventListener('keydown', e => {
-  if (ui.view !== 'input' || e.metaKey || e.ctrlKey || e.altKey || !$('#dlg').hidden || !$('#lock').hidden || document.querySelector('main').hidden) return;
+  if (ui.view !== 'input' || e.metaKey || e.ctrlKey || e.altKey || !$('#dlg').hidden || !$('#cdlg').hidden || !$('#lock').hidden || document.querySelector('main').hidden) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
   const k = /^[0-9]$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'bs' : (e.key === 'Escape' || e.key === 'Delete') ? 'c' : e.key === 'Enter' ? 'go' : null;
   if (!k) return;
