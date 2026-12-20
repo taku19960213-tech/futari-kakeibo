@@ -29,7 +29,9 @@
 --line:light-dark(#e6e6ea,#26262e);--card:light-dark(#f4f4f6,#16161c);
 --field:light-dark(#b8f5d0,#16161c);--fieldInk:light-dark(#0b0b10,#b8f5d0);
 --p0:light-dark(#257de0,#338ced);--p1:light-dark(#f47230,#e76624);--bar:light-dark(#00b894,#00a888);
---warn:light-dark(#8a4b00,#f2a600);--num:"Space Grotesk",system-ui,sans-serif}
+--warn:light-dark(#8a4b00,#f2a600);
+--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05);--c4:light-dark(#ee7fac,#e24d8b);--c5:light-dark(#008a17,#0aac23);--c6:light-dark(#6a4ce2,#9887ef);--c7:light-dark(#ec4647,#eb6263);--c8:light-dark(#9c9ca6,#6e6e78);
+--num:"Space Grotesk",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -144,6 +146,50 @@ h2{font-size:16px;margin:28px 0 6px}
 .cap{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:14px}
 .cap b{font:700 20px var(--num)}
 
+/* 集計：月／年の切り替え・傾向・積み上げ棒 */
+.tog{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:3px;margin-top:2px}
+.tog button{height:36px;border-radius:9px;font-weight:700;font-size:14px;color:var(--sub)}
+.tog button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.ins{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:14px}
+.ins h2{margin:0 0 6px;font-size:14px;color:var(--sub)}
+.ins ul li{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:15px;line-height:1.45}
+.ins ul li .dot{flex:none;transform:translateY(-2px)}
+.ins .up{color:var(--warn);font-weight:700}
+.ins .dn{font-weight:700}
+.ins small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+.br .nm{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.bars .stk{display:flex;flex-direction:column-reverse;width:36px;border-radius:4px 4px 0 0;overflow:hidden;opacity:.45}
+.bars button[aria-current=true] .stk{opacity:1}
+.bars .stk b{display:block;box-sizing:border-box;border-top:2px solid var(--bg);flex:none}
+.bars .stk b:last-child{border-top:0}
+.bars.fit button{flex:1 1 0;min-width:0}
+.bars.fit .stk{width:min(26px,70%)}
+.bars.fit em{font-size:10px}
+.mls.fit span{flex:1 1 0;min-width:0;font-size:11px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--sub)}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+.yr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.yr div{background:var(--card);border-radius:14px;padding:10px 12px}
+.yr div.w2{grid-column:span 2}
+.yr small{display:block;font-size:12px;color:var(--sub)}
+.yr b{display:block;font:700 22px/1.2 var(--num)}
+.yr div.w2 b{font-size:30px}
+.yr em{font-style:normal;font-size:13px;color:var(--sub)}
+.br4{grid-template-columns:5.5em minmax(0,1fr) 6.5em}
+/* 明細：検索 */
+.srch{position:relative;margin-bottom:12px}
+.srch input{display:block;width:100%;height:42px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:16px inherit;font-family:inherit;padding:0 40px 0 36px;-webkit-appearance:none;appearance:none}
+.srch svg{position:absolute;left:11px;top:12px;color:var(--sub);pointer-events:none}
+.srch button{position:absolute;right:4px;top:3px;width:36px;height:36px;font-size:18px;color:var(--sub)}
+.srch input::-webkit-search-cancel-button{display:none}
+.sres{font-size:14px;color:var(--sub);margin:0 0 4px}
+.sres b{color:var(--ink);font:700 18px var(--num)}
+h3.mo{font-size:14px;color:var(--ink);margin-top:20px}
+/* 未送信 */
+.pend{background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:13px;display:flex;align-items:center;gap:8px}
+.pend span{flex:1;color:var(--warn);font-weight:600}
+.pend button{font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+#v-list .pend{margin:0 0 12px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{height:60px;font-size:14px;font-weight:700;color:var(--sub);position:relative}
@@ -193,6 +239,7 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
   <datalist id="shoplist"></datalist>
   <div class="shops" id="shops" role="group" aria-label="よく使うお店" hidden></div>
   <div id="editbar" hidden><span>明細を編集中 <a id="rlink" href="#" target="_blank" rel="noopener" hidden>レシートを見る</a></span><button id="del">削除</button><button id="cancel">やめる</button></div>
+  <div id="pend1"></div>
   <div class="pad" id="pad">
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="bs" class="sm" aria-label="1文字消す">⌫</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="c" class="sm" aria-label="金額を消す">C</button>
@@ -200,7 +247,11 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
     <button data-k="0" class="z">0</button><button data-k="00">00</button>
   </div>
 </section>
-<section id="v-list" hidden></section>
+<section id="v-list" hidden>
+  <div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="お店・メモ・カテゴリ・金額で検索" aria-label="明細を検索" enterkeyhint="search" autocomplete="off"><button id="qclear" aria-label="検索をやめる" hidden>×</button></div>
+  <div id="pend2"></div>
+  <div id="lbody"></div>
+</section>
 <section id="v-settle" hidden></section>
 <section id="v-stats" hidden></section>
 </main>
@@ -290,19 +341,20 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
+const netErr = msg => Object.assign(new Error(msg), { net: true });
 const api = (fn, ...args) => Promise.race([apiCall(fn, ...args), new Promise((_, ng) => setTimeout(() =>
-  ng(new Error(fn === 'readReceipt' ? '読み取りに時間がかかりすぎたので中止しました。手で入力するか、もう一度撮影してください' : '応答がありません。電波の良いところでもう一度試してください（保存済みなら「重複していませんか？」が出ます）')), LIMIT[fn] || 30000))]);
+  ng(netErr(fn === 'readReceipt' ? '読み取りに時間がかかりすぎたので中止しました。手で入力するか、もう一度撮影してください' : '応答がありません。電波の良いところでもう一度試してください')), LIMIT[fn] || 30000))]);
 const onErr = err => { if (passNG(err)) { store.set('fk-pass', ''); askPass('合言葉が違います'); } return err; };
 const curPass = () => store.get('fk-pass') || mem.pass || '';
 const apiCall = (fn, ...args) => GAS
   ? new Promise((ok, ng) => google.script.run.withSuccessHandler(ok).withFailureHandler(err => ng(onErr(err))).api(curPass(), fn, args))
   : API_URL
   ? fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pass: curPass(), fn, args }) })
-      .catch(() => { throw new Error('通信できませんでした。電波の良いところでもう一度試してください'); })
+      .catch(() => { throw netErr('通信できませんでした。電波の良いところでもう一度試してください'); })
       .then(r => r.json())
       .then(r => { if (!r || !r.ok) throw onErr(new Error((r && r.error) || '不明なエラー')); return r.data; })
   : new Promise(ok => setTimeout(() => ok(Demo[fn](...args)), 80));
@@ -343,6 +395,7 @@ function fail(err) { ui.busy = false; $('#scan').hidden = true; try { renderInpu
 function take(d) {
   if (!d || !d.config || !Array.isArray(d.entries)) throw new Error('データを受け取れませんでした。アプリを開き直してください');
   S = d;
+  if (LIVE) store.set('fk-cache', JSON.stringify(d));
   if (LIVE && d.version && d.version !== APP_VERSION) toast('新しい版があります。アプリを閉じて開き直してください');
 }
 
@@ -359,6 +412,7 @@ function renderInput() {
   $('#camt').textContent = ui.image ? '添付済み' : 'レシート';
   const ex = ui.editId && (S.entries.find(e => e.id === ui.editId) || {}).receipt;
   const rl = $('#rlink'); rl.hidden = !ex || !/^https:/.test(ex); if (!rl.hidden) rl.href = ex;
+  $('#pend1').innerHTML = Q.html();
   const s = $('#save');
   s.disabled = ui.busy || !(Number(ui.amt) > 0) || !ui.cat;
   s.textContent = ui.busy ? '保存中…' : (ui.editId ? '更新' : '保存');
@@ -420,8 +474,60 @@ function save(e) {
     toast((wasEdit ? '更新しました ' : '保存しました ') + yen(e.amount) + ' ' + e.cat + late);
     resetForm();
     if (wasEdit) { ui.ym = e.date.slice(0, 7); go('list'); } else renderAll();
-  }).catch(fail);
+  }).catch(err => {
+    // 電波が悪いとき：新しい明細はこの端末に一時保存して、あとで自動で送る
+    if (err && err.net && !e.id && LIVE) {
+      ui.busy = false; Q.add(e); resetForm(); renderAll();
+      toast('電波が悪いので、この端末に一時保存しました。つながったら自動で送ります');
+      return;
+    }
+    fail(err);
+  });
 }
+/* ---------- 未送信（オフライン）の明細 ---------- */
+const Q = {
+  key: 'fk-queue', busy: false,
+  list() { try { return JSON.parse(store.get(this.key) || '[]'); } catch (e) { return []; } },
+  put(a) {
+    try { localStorage.setItem(this.key, JSON.stringify(a)); }
+    catch (e) { // 容量オーバー：レシート写真だけあきらめる
+      a.forEach(x => { if (x.e.image) { x.e.image = null; x.noimg = true; } });
+      store.set(this.key, JSON.stringify(a));
+    }
+  },
+  add(e) { const a = this.list(); a.push({ qid: 'q' + Date.now(), e: Object.assign({}, e, { force: false }) }); this.put(a); },
+  drop(qid) { this.put(this.list().filter(x => x.qid !== qid)); },
+  // 順番に送る。電波が悪ければそこでやめる
+  flush(manual) {
+    if (this.busy || !LIVE || ui.busy) return;
+    const a = this.list(); if (!a.length) return;
+    const x = a[0];
+    this.busy = true;
+    api('saveEntry', x.e).then(d => {
+      this.busy = false;
+      if (d && d.duplicates) {
+        const same = d.duplicates.find(y => y.date === x.e.date && y.amount === x.e.amount && y.cat === x.e.cat && y.payer === x.e.payer && (y.memo || '') === (x.e.memo || ''));
+        this.drop(x.qid);
+        if (same) { renderAll(); this.flush(); return; } // 前に届いていた
+        renderAll(); askDup(d.duplicates, x.e); return;
+      }
+      take(d); this.drop(x.qid);
+      toast('未送信だった明細を送りました ' + yen(x.e.amount) + ' ' + x.e.cat + (x.noimg ? '（写真は容量の都合で送れませんでした）' : ''));
+      renderAll(); this.flush();
+    }).catch(err => {
+      this.busy = false;
+      if (manual || !(err && err.net)) toast((err && err.net ? 'まだ送れません：' : 'エラー：') + ((err && err.message) || err));
+      if (err && !err.net && !passNG(err)) { this.drop(x.qid); renderAll(); }
+    });
+  },
+  html() {
+    const a = this.list(); if (!a.length) return '';
+    return `<div class="pend"><span>未送信 ${a.length}件（${a.map(x => Number(x.e.date.slice(5, 7)) + '/' + Number(x.e.date.slice(8)) + ' ' + esc(x.e.cat) + ' ' + yen(x.e.amount)).join('、')}）</span><button data-flush>今すぐ送る</button></div>`;
+  },
+};
+document.addEventListener('click', e => { if (e.target.closest('[data-flush]')) Q.flush(true); });
+addEventListener('online', () => Q.flush());
+setInterval(() => { if (Q.list().length) Q.flush(); }, 60000);
 /* 重複していそうなときの確認 */
 let dupEntry = null;
 function askDup(list, e) {
@@ -491,18 +597,44 @@ function edit(id) {
 }
 
 /* ---------- 明細 ---------- */
-function renderList() {
-  const c = calc(ui.ym), m = M(), st = settledOf(ui.ym);
+function itemHTML(e) {
+  const i = M().indexOf(e.payer);
+  return `<li><button data-id="${esc(e.id)}">
+    <span class="t"><b>${esc(e.cat)}</b>${e.memo || e.receipt ? `<small>${esc(e.memo)}${e.receipt ? (e.memo ? '・' : '') + 'レシートあり' : ''}</small>` : ''}</span>
+    <span class="r"><b>${yen(e.amount)}</b><small><i class="dot" style="--c:${i < 0 ? 'var(--sub)' : pc(i)}"></i>${esc(e.payer)}</small></span>
+  </button></li>`;
+}
+function dayGroups(es) {
   const days = {};
-  c.es.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(e => (days[e.date] = days[e.date] || []).push(e));
-  const groups = Object.keys(days).map(d => `
+  es.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(e => (days[e.date] = days[e.date] || []).push(e));
+  return Object.keys(days).map(d => `
     <h3><span>${dayLabel(d)}</span><span class="n">${yen(days[d].reduce((s, e) => s + e.amount, 0))}</span></h3>
-    <ul>${days[d].map(e => { const i = m.indexOf(e.payer); return `
-      <li><button data-id="${esc(e.id)}">
-        <span class="t"><b>${esc(e.cat)}</b>${e.memo || e.receipt ? `<small>${esc(e.memo)}${e.receipt ? (e.memo ? '・' : '') + 'レシートあり' : ''}</small>` : ''}</span>
-        <span class="r"><b>${yen(e.amount)}</b><small><i class="dot" style="--c:${i < 0 ? 'var(--sub)' : pc(i)}"></i>${esc(e.payer)}</small></span>
-      </button></li>`; }).join('')}</ul>`).join('');
-  $('#v-list').innerHTML = `
+    <ul>${days[d].map(itemHTML).join('')}</ul>`).join('');
+}
+const norm = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[\s,，¥￥円]/g, '');
+function searchHits(q) {
+  const k = norm(q); if (!k) return [];
+  const num = /^\d+$/.test(k);
+  return S.entries.filter(e => num
+    ? String(e.amount).includes(k) || norm(e.memo).includes(k)
+    : [e.memo, e.cat, e.payer].some(v => norm(v).includes(k)));
+}
+function renderList() {
+  const q = $('#q').value;
+  $('#qclear').hidden = !q;
+  $('#pend2').innerHTML = Q.html();
+  if (norm(q)) {
+    const hits = searchHits(q), byM = {};
+    hits.forEach(e => (byM[e.date.slice(0, 7)] = byM[e.date.slice(0, 7)] || []).push(e));
+    $('#lbody').innerHTML = hits.length
+      ? `<p class="sres">${hits.length}件　合計 <b>${yen(hits.reduce((s, e) => s + e.amount, 0))}</b></p>` +
+        Object.keys(byM).sort().reverse().map(ym => `<h3 class="mo"><span>${ymLabel(ym)}</span><span class="n">${yen(byM[ym].reduce((s, e) => s + e.amount, 0))}</span></h3>${dayGroups(byM[ym])}`).join('')
+      : '<p class="empty">見つかりませんでした</p>';
+    return;
+  }
+  const c = calc(ui.ym), m = M(), st = settledOf(ui.ym);
+  const groups = dayGroups(c.es);
+  $('#lbody').innerHTML = `
     <div class="sum">
       <div><small>この月の合計${st ? '<span class="badge">精算済み</span>' : ''}</small><b>${yen(c.all)}</b></div>
       <div class="who">${m.map((n, i) => `<span><i class="dot" style="--c:${pc(i)}"></i>${esc(n)} <b class="n">${yen(c.paid[i])}</b></span>`).join('')}${c.other ? `<span><i class="dot" style="--c:var(--sub)"></i>過去データ <b class="n">${yen(c.other)}</b></span>` : ''}</div>
@@ -510,6 +642,9 @@ function renderList() {
     ${groups || '<p class="empty">この月の明細はまだありません。<br>「入力」から追加できます。</p>'}`;
 }
 $('#v-list').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) edit(b.dataset.id); });
+$('#q').addEventListener('input', () => { $('#mnav').hidden = !!norm($('#q').value); renderList(); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#qclear').addEventListener('click', () => { $('#q').value = ''; $('#mnav').hidden = false; renderList(); });
 
 /* ---------- 精算 ---------- */
 function renderSettle() {
@@ -548,40 +683,97 @@ $('#v-settle').addEventListener('click', e => {
 });
 
 /* ---------- 集計 ---------- */
-function renderStats() {
-  const c = calc(ui.ym);
-  const byCat = {};
-  c.es.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + e.amount);
-  const cats = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
-  const cmax = Math.max(1, ...cats.map(k => byCat[k]));
-  // 月ごとの合計：データのある最初の月から、今月（または選択中の月）まで
-  const cur = today().slice(0, 7);
-  const firstYM = S.entries.reduce((m, e) => e.date.slice(0, 7) < m ? e.date.slice(0, 7) : m, cur);
-  const from = [firstYM === cur ? shiftYM(cur, -5) : firstYM, ui.ym].sort()[0];
-  const to = [cur, ui.ym].sort()[1];
-  const months = [];
-  for (let ym = from; ym <= to; ym = shiftYM(ym, 1)) months.push(ym);
-  const tot = months.map(ym => monthOf(ym).reduce((s, e) => s + e.amount, 0));
+ui.smode = 'month';
+const sumOf = es => es.reduce((s, e) => s + e.amount, 0);
+// カテゴリの色は設定の並び順で固定（順位では変えない）
+const catIdx = k => { const i = S.config.categories.indexOf(k); return i < 0 || i > 7 ? 8 : i; };
+const cc = k => `var(--c${catIdx(k)})`;
+const byCatOf = es => { const o = {}; es.forEach(e => o[e.cat] = (o[e.cat] || 0) + e.amount); return o; };
+const catOrder = o => Object.keys(o).sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
+const daysIn = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const firstYM = () => S.entries.reduce((m, e) => e.date.slice(0, 7) < m ? e.date.slice(0, 7) : m, today().slice(0, 7));
+
+// 積み上げ棒グラフ（months: 'YYYY-MM' の配列）
+function stackChart(months, fit) {
+  const per = months.map(ym => byCatOf(monthOf(ym)));
+  const tot = per.map(o => Object.values(o).reduce((s, v) => s + v, 0));
   const step = niceStep(Math.max(1, ...tot) / 4);
   const top = Math.max(step, Math.ceil(Math.max(1, ...tot) / step) * step);
   const ticks = []; for (let v = 0; v <= top; v += step) ticks.push(v);
-  const prevTot = monthOf(shiftYM(ui.ym, -1)).reduce((s, e) => s + e.amount, 0);
-  const diff = c.all - prevTot;
-  $('#v-stats').innerHTML = `
-    <h2 style="margin-top:4px">カテゴリ別</h2>
-    ${cats.length ? cats.map(k => `<div class="br"><span>${esc(k)}</span><span class="track"><i style="width:${byCat[k] / cmax * 100}%"></i></span><span class="v"><b>${yen(byCat[k])}</b><small>${Math.round(byCat[k] / c.all * 100)}%</small></span></div>`).join('')
-      : '<p class="empty">この月の明細はまだありません</p>'}
-    <h2>月ごとの合計</h2>
+  const H = 200, w = fit ? '' : ` style="width:${months.length * 56}px"`;
+  const used = {};
+  per.forEach(o => Object.keys(o).forEach(k => used[k] = 1));
+  return `
     <div class="chart">
       <div class="yax" aria-hidden="true">${ticks.map(v => `<span style="bottom:${v / top * 100}%">${man(v)}</span>`).join('')}</div>
       <div class="plot" id="plot">
-        <div class="bars" style="width:${months.length * 56}px">
+        <div class="bars${fit ? ' fit' : ''}"${w}>
           ${ticks.slice(1).map(v => `<span class="g" style="bottom:${v / top * 100}%"></span>`).join('')}
-          ${months.map((ym, i) => `<button data-ym="${ym}" aria-current="${ym === ui.ym}" aria-label="${ymLabel(ym)} ${yen(tot[i])}" title="${ymLabel(ym)} ${yen(tot[i])}">${ym === ui.ym ? `<em>${man(tot[i], 1)}</em>` : ''}<i style="height:${tot[i] / top * 100}%"></i></button>`).join('')}
+          ${months.map((ym, i) => `<button data-ym="${ym}" aria-current="${ym === ui.ym && !fit}" aria-label="${ymLabel(ym)} ${yen(tot[i])}" title="${ymLabel(ym)} ${yen(tot[i])}">${(ym === ui.ym && !fit) || (fit && tot[i]) ? `<em>${man(tot[i], 1)}</em>` : ''}<span class="stk">${catOrder(per[i]).map(k => `<b style="height:${per[i][k] / top * H}px;background:${cc(k)}"></b>`).join('')}</span></button>`).join('')}
         </div>
-        <div class="mls" style="width:${months.length * 56}px">${months.map((ym, i) => `<span class="${ym === ui.ym ? 'on' : ''}">${Number(ym.slice(5))}月${i === 0 || ym.endsWith('-01') ? `<small>${ym.slice(0, 4)}</small>` : ''}</span>`).join('')}</div>
+        <div class="mls${fit ? ' fit' : ''}"${w}>${months.map((ym, i) => `<span class="${ym === ui.ym && !fit ? 'on' : ''}">${Number(ym.slice(5))}月${!fit && (i === 0 || ym.endsWith('-01')) ? `<small>${ym.slice(0, 4)}</small>` : ''}</span>`).join('')}</div>
       </div>
     </div>
+    <div class="lg">${catOrder(used).map(k => `<span><i class="dot" style="--c:${cc(k)}"></i>${esc(k)}</span>`).join('')}</div>`;
+}
+
+// 傾向：その月を、直前の（データがある）最大6か月の平均と比べる
+function insights(ym) {
+  const cur = today().slice(0, 7);
+  if (ym > cur) return null;
+  const base = [];
+  for (let k = 1, y = shiftYM(ym, -1); k <= 24 && base.length < 6; k++, y = shiftYM(y, -1)) if (monthOf(y).length) base.push(y);
+  if (base.length < 2) return { lines: [], note: '比べられる過去の月がまだ少ないので、傾向は2か月分たまってから表示します。' };
+  const avgCat = {}, seen = {}, mine = byCatOf(monthOf(ym));
+  base.forEach(y => { const o = byCatOf(monthOf(y)); Object.keys(o).forEach(k => { avgCat[k] = (avgCat[k] || 0) + o[k] / base.length; seen[k] = (seen[k] || 0) + 1; }); });
+  const avgAll = Object.values(avgCat).reduce((s, v) => s + v, 0);
+  const all = sumOf(monthOf(ym));
+  const r = v => yen(Math.round(v / 100) * 100);
+  const lines = [];
+  const note = `比べる相手：${ymLabel(base[base.length - 1])}〜${ymLabel(base[0])}の${base.length}か月の平均`;
+  if (ym === cur) {
+    const left = daysIn(ym) - Number(today().slice(8));
+    lines.push({ c: 'var(--sub)', h: `今月はここまで <b>${yen(all)}</b>（月平均 ${r(avgAll)}${left > 0 ? `・あと${left}日` : ''}）` });
+    catOrder(Object.assign({}, avgCat, mine)).forEach(k => {
+      const v = mine[k] || 0, a = avgCat[k] || 0;
+      if (v > a && v - a >= 3000) lines.push({ c: cc(k), h: `${esc(k)}は、もう月平均（${r(a)}）を <span class="up">${r(v - a)}</span> 超えています` });
+    });
+    if (lines.length === 1 && all <= avgAll) lines.push({ c: 'var(--bar)', h: 'いまのところ、平均を超えているカテゴリはありません' });
+  } else {
+    const d = all - avgAll;
+    lines.push({ c: 'var(--sub)', h: Math.abs(d) < Math.max(3000, avgAll * .05) ? `合計 <b>${yen(all)}</b> は、ほぼいつもどおり（平均 ${r(avgAll)}）`
+      : `合計 <b>${yen(all)}</b> は、いつもより <span class="${d > 0 ? 'up' : 'dn'}">${r(Math.abs(d))} ${d > 0 ? '多め' : '少なめ'}</span>` });
+    const ks = catOrder(Object.assign({}, avgCat, mine)).map(k => ({ k, v: mine[k] || 0, a: avgCat[k] || 0 }))
+      .map(x => Object.assign(x, { d: x.v - x.a }))
+      .filter(x => Math.abs(x.d) >= Math.max(3000, x.a * .2) && (x.d > 0 || seen[x.k] / base.length >= .5)) // 旅行など毎月はないものは「少なめ」と言わない
+      .sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 3);
+    ks.forEach(x => lines.push({ c: cc(x.k), h: `${esc(x.k)}がいつもより <span class="${x.d > 0 ? 'up' : 'dn'}">${r(Math.abs(x.d))} ${x.d > 0 ? '多め' : '少なめ'}</span>（${yen(x.v)}／平均 ${r(x.a)}）` }));
+    if (!ks.length) lines.push({ c: 'var(--bar)', h: '大きく増えたり減ったりしたカテゴリはありません' });
+  }
+  return { lines, note };
+}
+const insHTML = (ttl, x) => !x ? '' : `<div class="ins"><h2>${ttl}</h2>${x.lines.length ? `<ul>${x.lines.map(l => `<li><i class="dot" style="--c:${l.c}"></i><span>${l.h}</span></li>`).join('')}</ul>` : ''}<small>${x.note}</small></div>`;
+const catRows = (o, total, sub) => { const ks = Object.keys(o).sort((a, b) => o[b] - o[a]); const mx = Math.max(1, ...ks.map(k => o[k]));
+  return ks.map(k => `<div class="br"><span class="nm"><i class="dot" style="--c:${cc(k)}"></i>${esc(k)}</span><span class="track"><i style="width:${o[k] / mx * 100}%;background:${cc(k)}"></i></span><span class="v"><b>${yen(o[k])}</b><small>${sub ? sub(k) : Math.round(o[k] / total * 100) + '%'}</small></span></div>`).join(''); };
+
+function renderStats() {
+  const tog = `<div class="tog" role="group" aria-label="集計の単位"><button data-sm="month" aria-pressed="${ui.smode === 'month'}">月</button><button data-sm="year" aria-pressed="${ui.smode === 'year'}">年</button></div>`;
+  if (ui.smode === 'year') return renderYear(tog);
+  const c = calc(ui.ym), cur = today().slice(0, 7);
+  const byCat = byCatOf(c.es);
+  const fy = firstYM();
+  const from = [fy === cur ? shiftYM(cur, -5) : fy, ui.ym].sort()[0];
+  const to = [cur, ui.ym].sort()[1];
+  const months = [];
+  for (let ym = from; ym <= to; ym = shiftYM(ym, 1)) months.push(ym);
+  const prevTot = sumOf(monthOf(shiftYM(ui.ym, -1)));
+  const diff = c.all - prevTot;
+  $('#v-stats').innerHTML = `${tog}
+    ${insHTML(ui.ym === cur ? '今月のようす' : ymLabel(ui.ym) + 'のようす', insights(ui.ym))}
+    <h2>カテゴリ別</h2>
+    ${Object.keys(byCat).length ? catRows(byCat, c.all) : '<p class="empty">この月の明細はまだありません</p>'}
+    <h2>月ごとの合計</h2>
+    ${stackChart(months, false)}
     <div class="cap"><span>${ymLabel(ui.ym)}</span><span><b>${yen(c.all)}</b> <small>前の月より ${diff >= 0 ? '+' : '−'}${yen(Math.abs(diff)).slice(1)}円</small></span></div>
     <p class="sub">グラフは左右にスクロールできます。棒をタップするとその月に切り替わります。</p>`;
   // スクロール位置：棒をタップしたときはそのまま、それ以外は選択中の月が見える位置へ
@@ -589,6 +781,41 @@ function renderStats() {
   if (ui.keepScroll != null) { pl.scrollLeft = ui.keepScroll; ui.keepScroll = null; }
   else pl.scrollLeft = Math.max(0, (months.indexOf(ui.ym) + 1) * 56 - pl.clientWidth + 8);
 }
+
+function renderYear(tog) {
+  const y = ui.ym.slice(0, 4), cur = today().slice(0, 7);
+  const months = []; for (let m = 1; m <= 12; m++) months.push(y + '-' + p2(m));
+  const es = S.entries.filter(e => e.date.startsWith(y + '-'));
+  const tot = months.map(ym => sumOf(monthOf(ym)));
+  const all = sumOf(es);
+  const has = months.filter((ym, i) => tot[i] > 0 && ym <= cur);
+  const avg = has.length ? all / has.length : 0;
+  const mi = tot.indexOf(Math.max(...tot));
+  const prev = sumOf(S.entries.filter(e => e.date.startsWith((y - 1) + '-')));
+  const byCat = byCatOf(es);
+  const range = has.length ? `${Number(has[0].slice(5))}〜${Number(has[has.length - 1].slice(5))}月の${has.length}か月` : '';
+  const pd = all - prev;
+  $('#v-stats').innerHTML = `${tog}
+    ${all ? `
+    <div class="yr">
+      <div class="w2"><small>${y}年の合計</small><b>${yen(all)}</b>${prev ? `<em>前の年（${yen(prev)}）より ${pd >= 0 ? '+' : '−'}${yen(Math.abs(pd)).slice(1)}円</em>` : `<em>${range}</em>`}</div>
+      <div><small>月の平均</small><b>${yen(avg)}</b></div>
+      <div><small>一番多かった月</small><b>${Number(months[mi].slice(5))}月</b><em>${yen(tot[mi])}</em></div>
+    </div>
+    <h2>カテゴリ別（1年分）</h2>
+    ${catRows(byCat, all, k => '月平均 ' + yen(byCat[k] / Math.max(1, has.length)))}
+    <h2>月ごとの合計</h2>
+    ${stackChart(months, true)}
+    <p class="sub">棒をタップすると、その月の集計を開きます。${y === cur.slice(0, 4) ? '今月の分は月の途中までの金額です。' : ''}</p>`
+    : '<p class="empty">この年の明細はありません</p>'}`;
+}
+$('#v-stats').addEventListener('click', e => {
+  const t = e.target.closest('button[data-sm]');
+  if (t) { ui.smode = t.dataset.sm; renderAll(); return; }
+  const b = e.target.closest('button[data-ym]'); if (!b) return;
+  if (ui.smode === 'year') { ui.smode = 'month'; ui.ym = b.dataset.ym; renderAll(); window.scrollTo(0, 0); return; }
+  ui.keepScroll = $('#plot').scrollLeft; ui.ym = b.dataset.ym; renderAll();
+});
 function niceStep(x) {
   const p = Math.pow(10, Math.floor(Math.log10(x)));
   return [1, 2, 2.5, 5, 10].map(k => k * p).find(v => v >= x);
@@ -599,7 +826,6 @@ function man(v, d) {
   if (v < 10000) return (v / 1000).toFixed(d ? 1 : 0).replace(/\.0$/, '') + '千';
   return (v / 10000).toFixed(d || (v % 10000 ? 1 : 0)).replace(/\.0$/, '') + '万';
 }
-$('#v-stats').addEventListener('click', e => { const b = e.target.closest('button[data-ym]'); if (b) { ui.keepScroll = $('#plot').scrollLeft; ui.ym = b.dataset.ym; renderAll(); } });
 
 /* ---------- 画面切替 ---------- */
 function go(v) {
@@ -613,16 +839,30 @@ function renderAll() {
   $('#mnav').hidden = ui.view === 'input';
   $('#demo').hidden = LIVE || ui.view === 'input';
   $('#ttl').hidden = ui.view !== 'input' && innerWidth < 360;
-  $('#mlabel').textContent = ymLabel(ui.ym);
+  const yr = ui.view === 'stats' && ui.smode === 'year';
+  $('#mlabel').textContent = yr ? ui.ym.slice(0, 4) + '年' : ymLabel(ui.ym);
+  $('#prev').setAttribute('aria-label', yr ? '前の年' : '前の月'); $('#next').setAttribute('aria-label', yr ? '次の年' : '次の月');
+  if (ui.view === 'list' && norm($('#q').value)) $('#mnav').hidden = true;
   ({ input: renderInput, list: renderList, settle: renderSettle, stats: renderStats })[ui.view]();
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
-$('#prev').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, -1); renderAll(); });
-$('#next').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, 1); renderAll(); });
+$('#prev').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, (ui.view === 'stats' && ui.smode === 'year' ? 12 : 1) * -1); renderAll(); });
+$('#next').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, (ui.view === 'stats' && ui.smode === 'year' ? 12 : 1) * 1); renderAll(); });
 
 function load() {
-  return api('loadAll').then(d => { take(d); $('#loading').hidden = true; document.querySelector('main').hidden = false; renderAll(); })
-    .catch(err => { if (!passNG(err)) $('#loading').textContent = '読み込めませんでした：' + ((err && err.message) || err); });
+  return api('loadAll').then(d => { take(d); $('#loading').hidden = true; document.querySelector('main').hidden = false; renderAll(); Q.flush(); })
+    .catch(err => {
+      if (passNG(err)) return;
+      // 電波が悪いとき：前回のデータで表示して、入力はできるようにする
+      let c = null; try { c = JSON.parse(store.get('fk-cache') || 'null'); } catch (e) {}
+      if (err && err.net && c && c.config && Array.isArray(c.entries)) {
+        if (document.querySelector('main').hidden) { S = c; $('#loading').hidden = true; document.querySelector('main').hidden = false; renderAll(); }
+        toast('電波が悪いため、前回読み込んだデータを表示しています');
+        return;
+      }
+      if (!document.querySelector('main').hidden) { toast('読み込めませんでした：' + ((err && err.message) || err)); return; }
+      $('#loading').textContent = '読み込めませんでした：' + ((err && err.message) || err);
+    });
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !ui.busy && !ui.editId && $('#lock').hidden) load(); });
 
