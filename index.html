@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ふたりの家計簿">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="description" content="ふたりで使う共有の家計簿です。">
 <meta property="og:title" content="ふたりの家計簿">
 <meta property="og:description" content="ふたりで使う共有の家計簿です。">
@@ -22,7 +22,7 @@
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f4);--sub:light-dark(#5c5c66,#a3a3ad);
@@ -252,14 +252,181 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-height:700px){#amt{font-size:34px}.cats button,.seg button{height:38px}.row2 input{height:40px}.shops button{height:30px}}
+
+/* ================= デザイン v2 ================= */
+:root{
+--bg:light-dark(#f5f5f3,#000);--surface:light-dark(#fff,#111113);--ink:light-dark(#111114,#f4f4f5);--sub:light-dark(#6b6b73,#8e8e96);
+--line:light-dark(#0000000f,#ffffff14);--card:light-dark(#ececea,#1c1c1f);--hair:light-dark(#00000014,#ffffff1a);
+--field:var(--surface);--fieldInk:var(--ink);--bar:light-dark(#111114,#f4f4f5);
+--num:"Lora","Hiragino Mincho ProN",Georgia,serif;
+--r:22px;--shadow:light-dark(0 1px 2px #0000000a,0 0 0 #0000);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+.n,.sum b,.kv b,li .r b,.cap b,.br .v b,.yr b,#mini b{font-feature-settings:"tnum","lnum";letter-spacing:-.01em}
+#amt,.hero .big{font-feature-settings:"lnum";letter-spacing:-.02em}
+button{transition:transform .12s ease,background-color .15s,opacity .15s}
+button:active{transform:scale(.97)}
+.app{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+section{animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){section{animation:none}button{transition:none}}
+
+/* ヘッダー */
+header{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:0;padding:14px 0 8px}
+h1{font-size:15px;font-weight:600;color:var(--sub);letter-spacing:.02em}
+#ptitle{font-size:32px;font-weight:700;color:var(--ink);margin:2px 0 4px;letter-spacing:-.01em}
+#mnav{background:var(--surface);border-radius:99px;padding:2px;box-shadow:inset 0 0 0 1px var(--hair)}
+#mnav button{width:36px;height:36px;font-size:18px;border-radius:99px;color:var(--sub)}
+#mlabel{font-size:14px;min-width:6.8em;font-weight:600}
+#mini{display:flex;align-items:baseline;gap:6px;background:var(--surface);border-radius:99px;padding:7px 14px;box-shadow:inset 0 0 0 1px var(--hair);font-size:13px}
+#mini small{font-size:12px}
+#mini b{font:600 15px var(--num)}
+#demo{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px}
+
+/* 入力 */
+.seg{background:var(--card);border-radius:99px;padding:3px;gap:0}
+.seg button{height:40px;border-radius:99px;font-size:15px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px #0000001f,0 0 0 1px var(--hair)}
+.amt{background:none;padding:10px 0 4px;justify-content:center;align-items:center;position:relative;flex-direction:column;gap:0;margin-top:4px}
+.amt .yen{display:none}
+#amt{order:1;font:600 60px/1.05 var(--num);letter-spacing:-.04em;text-align:center}
+#amt::before{content:"¥";font-size:.45em;font-weight:500;color:var(--sub);margin-right:.12em;vertical-align:.55em;letter-spacing:0}
+#cam{order:2;margin-top:6px;height:32px;padding:0 12px;border-radius:99px;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);font-size:13px;font-weight:600}
+#cam[data-on=true]{background:var(--ink);color:var(--bg)}
+.cats{gap:8px;margin-top:8px}
+.cats button{height:44px;border:0;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);display:flex;align-items:center;justify-content:center;gap:5px;font-weight:600;font-size:min(13.5px,3.5vw)}
+.cats .ci{flex:none;opacity:.75}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.cats button[aria-pressed=true] .ci{opacity:1}
+.row2 input{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px}
+.shops button{border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);height:30px;font-size:13px}
+.shops button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.pad{gap:8px}
+.pad button{background:var(--surface);border-radius:16px;font:500 24px var(--num);box-shadow:var(--shadow)}
+.pad .sm{color:var(--sub)}
+.pad .go{background:var(--ink);color:var(--bg);border-radius:18px;font-size:17px}
+#editbar button{border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:99px}
+#scan p{background:var(--surface);color:var(--ink);box-shadow:0 10px 40px #0003}
+
+/* ナビ：浮いたガラスのバー */
+nav{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 24px));border:0;border-radius:26px;padding:0;
+  background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:0 0 0 1px var(--hair),0 8px 30px light-dark(#0000001a,#00000080)}
+nav div{max-width:none;padding:6px}
+nav button{height:56px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600}
+nav button[aria-current=page]{background:var(--card);color:var(--ink)}
+nav button[aria-current=page]::after{display:none}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom));border-radius:99px;padding:10px 18px;font-weight:600;box-shadow:0 8px 30px #0003}
+
+/* 明細：iOSの「グループ」風カード */
+.srch input{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px}
+.sum{background:var(--surface);border-radius:var(--r);padding:16px 18px;border:0;box-shadow:inset 0 0 0 1px var(--hair)}
+.sum b{font:600 32px/1.1 var(--num)}
+.who b{font:600 15px var(--num)!important}
+.who button[aria-pressed=true]{background:var(--card)}
+h3{margin:20px 4px 6px;font-size:12px;letter-spacing:.04em}
+#lbody ul,#recent ul{background:var(--surface);border-radius:18px;box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden}
+li button{padding:12px 14px;border-bottom:1px solid var(--line);min-height:60px}
+li:last-child button{border-bottom:0}
+li .r b{font:600 17px var(--num)}
+.ptag{width:auto;min-width:2.9em;padding:0 8px;line-height:24px;font-size:12px;border:0;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.ptag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px}
+.empty{background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--hair);margin-top:12px}
+.pend{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px}
+
+/* 精算：振込カード */
+.hero{background:radial-gradient(120% 140% at 0% 0%,light-dark(#2a2a33,#2a2a36) 0%,light-dark(#111114,#121216) 60%);color:#f4f4f5;border-radius:26px;padding:26px 22px;text-align:left;box-shadow:0 12px 40px light-dark(#0000002a,#000a)}
+.hero .dir{justify-content:flex-start;font-size:15px;font-weight:600;color:#c9c9d1}
+.hero .big{font:600 56px/1.05 var(--num);letter-spacing:-.04em;margin:10px 0 6px}
+.hero p{color:#a1a1aa}
+.rows{background:var(--surface);border-radius:var(--r);padding:4px 18px;box-shadow:inset 0 0 0 1px var(--hair)}
+.kv:last-of-type{border-bottom:1px solid var(--line)}
+.kv b{font:600 17px var(--num)}
+.track{background:var(--card);height:8px}
+.note{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:16px}
+.btn{border-radius:16px;font-weight:600}
+.btn.o{background:var(--surface);border:0;box-shadow:inset 0 0 0 1px var(--hair)}
+.hist{background:var(--surface);border-radius:var(--r);padding:0 18px;box-shadow:inset 0 0 0 1px var(--hair)}
+.hist .kv:last-child{border-bottom:0}
+h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:26px 4px 8px}
+
+/* 集計 */
+.tog{background:var(--card);border-radius:99px}
+.tog button{border-radius:99px}
+.tog button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px #0000001f,0 0 0 1px var(--hair)}
+.ins{background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--hair);padding:14px 16px}
+.ins h2{margin:0 0 6px}
+.br{background:none}
+.yr div{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:18px}
+.yr b{font-weight:600}
+.chart{background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--hair);padding:18px 12px 10px 4px}
+.bars .stk{border-radius:6px 6px 0 0}
+.lg{padding:0 4px}
+
+/* ダイアログ */
+#dlg .box,#cdlg .box{background:var(--surface);border-radius:28px;box-shadow:0 20px 60px #0005}
+#dlg,#cdlg{background:#0006;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#lock input{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+
+/* PC */
+@media(min-width:900px){
+  nav{left:16px;top:16px;bottom:16px;transform:none;width:204px;border-radius:24px;padding:18px 10px}
+  nav div{padding:0}
+  nav button{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 14px;font-size:14px;border-radius:14px}
+  .app{margin-left:236px;padding-bottom:48px}
+  #toast{bottom:28px}
+  #ptitle{font-size:34px}
+}
+@media(max-height:700px){#amt{font-size:44px}#cam{height:28px;margin-top:2px}.amt{padding:4px 0 0}.cats{gap:6px}.cats button{height:38px}.seg button{height:36px}.row2{margin-top:8px}.row2 input{height:40px;line-height:40px}.shops{margin-top:6px}.pad{gap:6px;min-height:160px;margin-top:8px}.pad button{font-size:21px;border-radius:14px}header{padding:10px 0 4px}}
+
+/* ---- ボタンの洗練 ---- */
+.kbd{display:none!important}
+.seg{background:var(--card);padding:4px}
+.seg button{height:42px;color:var(--sub);gap:7px}
+.seg button .dot{width:8px;height:8px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px #0000001a,0 0 0 1.5px var(--c)}
+.amt{padding:12px 0 2px}
+#amt{font:600 62px/1.05 var(--num)}
+#amt::before{font-family:var(--num);font-weight:500}
+#cam{background:none;box-shadow:none;color:var(--sub);height:30px;padding:0 10px;font-size:13px;gap:5px}
+#cam svg{width:16px;height:16px}
+#cam span{font:600 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+#cam[data-on=true]{background:var(--card);color:var(--ink)}
+.cats{gap:6px}
+.cats button{flex-direction:column;gap:3px;height:58px;border-radius:16px;background:var(--surface);box-shadow:none;font-size:12px;font-weight:600;color:var(--sub)}
+.cats .ci{width:20px;height:20px;opacity:1;color:var(--ink)}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cats button[aria-pressed=true] .ci{color:var(--bg)}
+.row2 input{box-shadow:none;background:var(--surface)}
+.shops button{box-shadow:none;background:none;border:1px solid var(--hair);color:var(--sub)}
+.shops button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(40px,1fr);gap:2px 8px;max-height:300px;min-height:180px;margin-top:6px}
+.pad button,.pad .sm{background:none;box-shadow:none;border-radius:99px;font:500 28px var(--num);color:var(--ink);position:relative}
+.pad button::before{content:"";position:absolute;inset:4px 18%;border-radius:99px;background:var(--card);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;z-index:-1}
+.pad button:active::before{opacity:1;transform:none}
+.pad button:active{transform:none}
+.pad{isolation:isolate}
+#save{display:block;width:100%;height:56px;margin-top:8px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 17px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;letter-spacing:.02em;box-shadow:0 6px 20px light-dark(#0000002a,#0000)}
+#save:disabled{background:var(--card);color:var(--sub);box-shadow:none;opacity:1}
+/* 押したときの反応 */
+.pad button::before{background:light-dark(#11111421,#ffffff2b);inset:2px 14%;transition:opacity .22s ease-out,transform .22s ease-out}
+.pad button.hit::before{opacity:1;transform:none;transition:none}
+.cats button.hit,.seg button.hit,.shops button.hit,nav button.hit{transform:scale(.94);transition:transform .06s}
+#save.hit:not(:disabled){transform:scale(.97);filter:brightness(1.15)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+#amt.pop{animation:pop .16s ease-out}
+@media(prefers-reduced-motion:reduce){#amt.pop{animation:none}.cats button.hit,.seg button.hit{transform:none}}
+@media(max-height:820px){.app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.cats button{height:46px;gap:0;font-size:11px}.cats .ci{width:17px;height:17px}#amt{font-size:44px}.amt{padding:2px 0 0}#cam{height:26px}.pad{min-height:132px;grid-auto-rows:minmax(32px,1fr);margin-top:4px}.pad button{font-size:23px}#save{height:46px;margin-top:6px}.seg button{height:36px}}
+@media(min-width:900px){.pad{max-height:260px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <h1 id="ttl">ふたりの家計簿</h1>
+  <h1 id="ttl">ふたりの家計簿</h1><button id="mini" hidden></button>
   <div id="mnav" hidden><button id="prev" aria-label="前の月">‹</button><span id="mlabel" class="n"></span><button id="next" aria-label="次の月">›</button></div>
 </header>
+<h1 id="ptitle" hidden></h1>
 <div id="demo" hidden>デモ版：サンプルデータ入り。保存はこの端末の中だけです。</div>
 <div id="loading">読み込み中…</div>
 <form id="lock" hidden>
@@ -282,11 +449,12 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
   <div id="editbar" hidden><span>明細を編集中 <a id="rlink" href="#" target="_blank" rel="noopener" hidden>レシートを見る</a></span><button id="del">削除</button><button id="cancel">やめる</button></div>
   <div id="pend1"></div>
   <div class="pad" id="pad">
-    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="bs" class="sm" aria-label="1文字消す">⌫</button>
-    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="c" class="sm" aria-label="金額を消す">C</button>
-    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button id="save" class="go" disabled>保存</button>
-    <button data-k="0" class="z">0</button><button data-k="00">00</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="00">00</button><button data-k="0">0</button><button data-k="bs" class="sm" aria-label="1文字消す（長押しで全部消す）"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m11 9 6 6M17 9l-6 6"/></svg></button>
   </div>
+  <button id="save" class="go" disabled>保存</button>
   <p class="kbd">キーボードでも入力できます：数字キーで金額、Enterで保存、Escで金額を消す</p>
 </div>
 <aside id="recent" class="recent"></aside>
@@ -301,10 +469,10 @@ input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 </main>
 </div>
 <nav><div id="tabs">
-  <button data-v="input" aria-current="page">入力</button>
-  <button data-v="list">明細</button>
-  <button data-v="settle">精算</button>
-  <button data-v="stats">集計</button>
+  <button data-v="input" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>入力</span></button>
+  <button data-v="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg><span>明細</span></button>
+  <button data-v="settle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span>精算</span></button>
+  <button data-v="stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>集計</span></button>
 </div></nav>
 <div id="toast" role="status"></div>
 <div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dttl"><div class="box">
@@ -392,7 +560,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '13';
+const APP_VERSION = '14';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -453,12 +621,15 @@ function take(d) {
 }
 
 /* ---------- 入力 ---------- */
+const CAT_ICON = {"食費": "<path d=\"M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 7H6.2\"/><circle cx=\"9\" cy=\"19\" r=\"1.4\"/><circle cx=\"17\" cy=\"19\" r=\"1.4\"/>", "外食": "<path d=\"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2-3 5s1.3 4 3 4v9\"/>", "日用品": "<path d=\"M9 3h6v3H9zM8 6h8l1 4v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10z\"/><path d=\"M7 13h10\"/>", "固定費": "<path d=\"M4 11 12 4l8 7M6 9.5V20h12V9.5\"/><path d=\"M10 20v-5h4v5\"/>", "お出かけ": "<path d=\"M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/>", "旅行": "<path d=\"M10.5 13.5 3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 19l-4-1.5L3.5 16H6z\" transform=\"scale(.92) translate(1 0)\"/>", "特別費": "<path d=\"M4 10h16v10H4zM3 7h18v3H3zM12 7v13\"/><path d=\"M12 7c-2-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3-2-5 1\"/>", "その他": "<circle cx=\"6\" cy=\"12\" r=\"1.3\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\"/><circle cx=\"18\" cy=\"12\" r=\"1.3\"/>"};
+const catIcon = c => `<svg class="ci" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICON[c] || CAT_ICON['その他']}</svg>`;
 function renderInput() {
   const m = M();
   if (m.indexOf(ui.payer) < 0) ui.payer = m[0];
-  $('#payer').innerHTML = m.map((n, i) => `<button data-p="${esc(n)}" aria-pressed="${n === ui.payer}"><i class="dot" style="--c:${pc(i)}"></i>${esc(n)}が払った</button>`).join('');
-  $('#cats').innerHTML = S.config.categories.map(c => `<button data-c="${esc(c)}" aria-pressed="${c === ui.cat}">${esc(c)}</button>`).join('');
+  $('#payer').innerHTML = m.map((n, i) => `<button data-p="${esc(n)}" aria-pressed="${n === ui.payer}" style="--c:${pc(i)}"><i class="dot"></i>${esc(n)}が払った</button>`).join('');
+  $('#cats').innerHTML = S.config.categories.map(c => `<button data-c="${esc(c)}" aria-pressed="${c === ui.cat}">${catIcon(c)}<span>${esc(c)}</span></button>`).join('');
   $('#amt').textContent = ui.amt ? Number(ui.amt).toLocaleString('ja-JP') : '0';
+  { const a = $('#amt'); if (a.dataset.v !== undefined && a.dataset.v !== ui.amt) { a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop'); } a.dataset.v = ui.amt; }
   $('#editbar').hidden = !ui.editId;
   renderShops();
   $('#cam').dataset.on = !!ui.image;
@@ -472,7 +643,7 @@ function renderInput() {
   }
   const s = $('#save');
   s.disabled = ui.busy || !(Number(ui.amt) > 0) || !ui.cat;
-  s.textContent = ui.busy ? '保存中…' : (ui.editId ? '更新' : '保存');
+  s.textContent = ui.busy ? '保存中…' : (Number(ui.amt) > 0 ? yen(Number(ui.amt)) + ' を' : '') + (ui.editId ? '更新する' : '保存する');
 }
 function shopList() {
   const m = M(), map = new Map();
@@ -516,6 +687,18 @@ $('#pad').addEventListener('click', e => {
   else if ((ui.amt + k).length <= 8 && !(ui.amt === '' && k.startsWith('0'))) ui.amt += k;
   renderInput();
 });
+// 押したことが分かる反応：iPhoneでも必ず出す・すばやいタップでも0.2秒は残す
+document.addEventListener('touchstart', () => {}, { passive: true });
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.pad button, .cats button, .seg button, .shops button, #save, nav button'); if (!b) return;
+  b.classList.add('hit'); clearTimeout(b._hit);
+  const off = () => { b._hit = setTimeout(() => b.classList.remove('hit'), 200); document.removeEventListener('pointerup', off); document.removeEventListener('pointercancel', off); };
+  document.addEventListener('pointerup', off); document.addEventListener('pointercancel', off);
+});
+let lp;
+$('#pad').addEventListener('pointerdown', e => { if (e.target.closest('[data-k="bs"]')) lp = setTimeout(() => { lp = 'done'; ui.amt = ''; renderInput(); if (navigator.vibrate) navigator.vibrate(10); }, 450); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('#pad').addEventListener(t, () => { if (lp !== 'done') clearTimeout(lp); }));
+$('#pad').addEventListener('click', e => { if (lp === 'done') { lp = null; e.stopImmediatePropagation(); } }, true);
 $('#save').addEventListener('click', () => {
   if ($('#save').disabled) return;
   save({ id: ui.editId, date: $('#date').value || today(), amount: Number(ui.amt), cat: ui.cat, payer: ui.payer, memo: $('#memo').value.trim(), image: ui.image });
@@ -722,6 +905,7 @@ document.addEventListener('keydown', e => {
   if (!k) return;
   e.preventDefault();
   if (k === 'go') { $('#save').click(); return; }
+  if (k === 'c') { ui.amt = ''; renderInput(); return; }
   const b = $(`#pad button[data-k="${k}"]`); if (b) b.click();
 });
 $('#v-list').addEventListener('click', e => {
@@ -926,14 +1110,18 @@ function go(v) {
 }
 function renderAll() {
   $('#mnav').hidden = ui.view === 'input';
+  const mini = $('#mini'); mini.hidden = ui.view !== 'input';
+  if (!mini.hidden) { const cm = calc(today().slice(0, 7)); mini.innerHTML = `<small>今月</small><b class="n">${yen(cm.all)}</b>`; }
   $('#demo').hidden = LIVE || ui.view === 'input';
   $('#ttl').hidden = ui.view !== 'input' && innerWidth < 360;
   const yr = ui.view === 'stats' && ui.smode === 'year';
   $('#mlabel').textContent = yr ? ui.ym.slice(0, 4) + '年' : ymLabel(ui.ym);
   $('#prev').setAttribute('aria-label', yr ? '前の年' : '前の月'); $('#next').setAttribute('aria-label', yr ? '次の年' : '次の月');
   if (ui.view === 'list' && norm($('#q').value)) $('#mnav').hidden = true;
+  const pt = $('#ptitle'); pt.hidden = ui.view === 'input'; pt.textContent = ({ list: '明細', settle: '精算', stats: '集計' })[ui.view] || '';
   ({ input: renderInput, list: renderList, settle: renderSettle, stats: renderStats })[ui.view]();
 }
+$('#mini').addEventListener('click', () => { ui.ym = today().slice(0, 7); go('list'); });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 $('#prev').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, (ui.view === 'stats' && ui.smode === 'year' ? 12 : 1) * -1); renderAll(); });
 $('#next').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, (ui.view === 'stats' && ui.smode === 'year' ? 12 : 1) * 1); renderAll(); });
