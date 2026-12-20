@@ -418,6 +418,19 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
 @media(prefers-reduced-motion:reduce){#amt.pop{animation:none}.cats button.hit,.seg button.hit{transform:none}}
 @media(max-height:820px){.app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.cats button{height:46px;gap:0;font-size:11px}.cats .ci{width:17px;height:17px}#amt{font-size:44px}.amt{padding:2px 0 0}#cam{height:26px}.pad{min-height:132px;grid-auto-rows:minmax(32px,1fr);margin-top:4px}.pad button{font-size:23px}#save{height:46px;margin-top:6px}.seg button{height:36px}}
 @media(min-width:900px){.pad{max-height:260px}}
+
+/* 横スクロールの目印 */
+.hsw{position:relative;min-width:0}
+.hs{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.hsw.l .hs{--fl:36px}.hsw.r .hs{--fr:44px}
+.arr{position:absolute;top:50%;z-index:2;width:28px;height:28px;margin-top:-14px;padding:0 0 2px;border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #00000026,0 0 0 1px var(--hair);display:none;place-items:center;font:500 18px/1 var(--num)}
+.al{left:0}.ar{right:0}
+.hsw.l .al,.hsw.r .ar{display:grid}
+.chart .arr{top:100px;margin-top:-14px}
+@media(min-width:900px){.chart .arr{top:130px}}
+#shopsw{margin-top:8px}
+#shopsw .shops{margin-top:0}
+@media(max-height:820px){#shopsw{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -445,7 +458,7 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
     <input id="memo" placeholder="メモ（任意）" aria-label="メモ" maxlength="60" enterkeyhint="done" list="shoplist" autocomplete="off">
   </div>
   <datalist id="shoplist"></datalist>
-  <div class="shops" id="shops" role="group" aria-label="よく使うお店" hidden></div>
+  <div class="hsw" id="shopsw" hidden><div class="shops hs" id="shops" role="group" aria-label="よく使うお店"></div><button class="arr al" tabindex="-1" aria-hidden="true">‹</button><button class="arr ar" tabindex="-1" aria-hidden="true">›</button></div>
   <div id="editbar" hidden><span>明細を編集中 <a id="rlink" href="#" target="_blank" rel="noopener" hidden>レシートを見る</a></span><button id="del">削除</button><button id="cancel">やめる</button></div>
   <div id="pend1"></div>
   <div class="pad" id="pad">
@@ -560,7 +573,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '16';
+const APP_VERSION = '17';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -661,14 +674,40 @@ function shopList() {
     x.cats[e.cat] = (x.cats[e.cat] || 0) + 1;
     map.set(n, x);
   }
+  // 「設定」シートに登録したお店があれば、その並びで固定（カテゴリは過去の入力 → シートの指定の順に使う）
+  const fixed = (S.config.shops || []).filter(x => x && x.name);
+  if (fixed.length) return fixed.map(f => { const h = map.get(f.name); const cats = h ? h.cats : {}; if (!h && f.cat) cats[f.cat] = 1; return { name: f.name, count: h ? h.count : 0, cats }; });
   return [...map.values()].sort((a, b) => b.count - a.count || (a.last < b.last ? 1 : -1));
 }
+/* 横にスクロールできる場所：端をぼかし、矢印を出し、初回だけ少し動かして知らせる */
+function hsUpd(el) {
+  const w = el.parentElement; if (!w || !w.classList.contains('hsw')) return;
+  const max = el.scrollWidth - el.clientWidth;
+  w.classList.toggle('l', el.scrollLeft > 4); w.classList.toggle('r', el.scrollLeft < max - 4);
+}
+function hsInit(el, key) {
+  hsUpd(el);
+  if (!key || el.scrollWidth <= el.clientWidth + 8 || store.get(key)) return;
+  store.set(key, '1');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const s0 = el.scrollLeft, d = s0 > 0 ? -56 : 56;
+  setTimeout(() => { el.scrollTo({ left: s0 + d, behavior: 'smooth' }); setTimeout(() => el.scrollTo({ left: s0, behavior: 'smooth' }), 600); }, 600);
+}
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('hs')) hsUpd(t); }, true);
+addEventListener('resize', () => document.querySelectorAll('.hs').forEach(hsUpd));
+document.addEventListener('click', e => {
+  const a = e.target.closest('.hsw .arr'); if (!a) return;
+  e.stopPropagation();
+  const el = a.parentElement.querySelector('.hs');
+  el.scrollBy({ left: (a.classList.contains('al') ? -1 : 1) * el.clientWidth * .7, behavior: 'smooth' });
+}, true);
 function renderShops() {
   const list = shopList(), cur = $('#memo').value.trim(), el = $('#shops');
   $('#shoplist').innerHTML = list.slice(0, 50).map(x => `<option value="${esc(x.name)}">`).join('');
-  const top = list.slice(0, 12);
-  el.hidden = !top.length;
+  const top = list.slice(0, 20);
+  $('#shopsw').hidden = !top.length;
   el.innerHTML = top.map(x => `<button data-s="${esc(x.name)}" aria-pressed="${x.name === cur}">${esc(x.name)}</button>`).join('');
+  if (top.length && ui.view === 'input') requestAnimationFrame(() => hsInit(el, 'fk-peek-shops'));
 }
 $('#shops').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -983,13 +1022,13 @@ function stackChart(months, fit) {
   return `
     <div class="chart">
       <div class="yax" aria-hidden="true">${ticks.map(v => `<span style="bottom:${v / top * 100}%">${man(v)}</span>`).join('')}</div>
-      <div class="plot" id="plot">
+      <div class="hsw"><div class="plot hs" id="plot">
         <div class="bars${fit ? ' fit' : ''}"${w}>
           ${ticks.slice(1).map(v => `<span class="g" style="bottom:${v / top * 100}%"></span>`).join('')}
           ${months.map((ym, i) => `<button data-ym="${ym}" aria-current="${ym === ui.ym && !fit}" aria-label="${ymLabel(ym)} ${yen(tot[i])}" title="${ymLabel(ym)} ${yen(tot[i])}">${(ym === ui.ym && !fit) || (fit && tot[i]) ? `<em>${man(tot[i], 1)}</em>` : ''}<span class="stk" style="height:${tot[i] / top * 100}%">${catOrder(per[i]).map(k => `<b style="flex:${per[i][k]} 0 0;background:${cc(k)}"></b>`).join('')}</span></button>`).join('')}
         </div>
         <div class="mls${fit ? ' fit' : ''}"${w}>${months.map((ym, i) => `<span class="${ym === ui.ym && !fit ? 'on' : ''}">${Number(ym.slice(5))}月${!fit && (i === 0 || ym.endsWith('-01')) ? `<small>${ym.slice(0, 4)}</small>` : ''}</span>`).join('')}</div>
-      </div>
+      </div><button class="arr al" tabindex="-1" aria-hidden="true">‹</button><button class="arr ar" tabindex="-1" aria-hidden="true">›</button></div>
     </div>
     <div class="lg">${catOrder(used).map(k => `<span><i class="dot" style="--c:${cc(k)}"></i>${esc(k)}</span>`).join('')}</div>`;
 }
@@ -1053,11 +1092,12 @@ function renderStats() {
     <h2>月ごとの合計</h2>
     ${stackChart(months, false)}
     <div class="cap"><span>${ymLabel(ui.ym)}</span><span><b>${yen(c.all)}</b> <small>前の月より ${diff >= 0 ? '+' : '−'}${yen(Math.abs(diff)).slice(1)}円</small></span></div>
-    <p class="sub">グラフは左右にスクロールできます。棒をタップするとその月に切り替わります。</p></div></div>`;
+    <p class="sub">棒をタップすると、その月に切り替わります。</p></div></div>`;
   // スクロール位置：棒をタップしたときはそのまま、それ以外は選択中の月が見える位置へ
   const pl = $('#plot');
   if (ui.keepScroll != null) { pl.scrollLeft = ui.keepScroll; ui.keepScroll = null; }
   else pl.scrollLeft = Math.max(0, (months.indexOf(ui.ym) + 1) * 56 - pl.clientWidth + 8);
+  hsInit(pl, 'fk-peek-chart');
 }
 
 function renderYear(tog) {
