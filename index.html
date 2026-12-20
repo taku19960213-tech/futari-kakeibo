@@ -560,7 +560,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '14';
+const APP_VERSION = '15';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -617,7 +617,13 @@ function take(d) {
   if (!d || !d.config || !Array.isArray(d.entries)) throw new Error('データを受け取れませんでした。アプリを開き直してください');
   S = d;
   if (LIVE) store.set('fk-cache', JSON.stringify(d));
-  if (LIVE && d.version && d.version !== APP_VERSION) toast('新しい版があります。アプリを閉じて開き直してください');
+  if (LIVE && d.version && d.version !== APP_VERSION) {
+    // 古い画面が保存されていたとき：1回だけ、最新の画面を取り直す（GitHub Pages 版）
+    let k = 'fk-reload-' + d.version, done = true;
+    try { done = !!sessionStorage.getItem(k); if (!done) sessionStorage.setItem(k, '1'); } catch (e) {}
+    if (API_URL && !done) { location.replace(location.pathname + '?v=' + encodeURIComponent(d.version) + '-' + Date.now()); return; }
+    toast('新しい版があります。アプリを閉じて開き直してください');
+  }
 }
 
 /* ---------- 入力 ---------- */
