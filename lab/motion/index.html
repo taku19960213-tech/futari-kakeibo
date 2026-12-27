@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<title>検証：通帳（いまの数字）｜ふたりの家計簿</title>
+<title>検証：通帳＋動きあり｜ふたりの家計簿</title>
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f4);--sub:light-dark(#5c5c66,#a3a3ad);
@@ -419,7 +418,7 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
 #shopsw .shops{margin-top:0}
 @media(max-height:820px){#shopsw{margin-top:6px}}
 
-/* ===== 検証用デザイン案 ===== */
+/* ===== 通帳デザイン（v18） ===== */
 
 :root{
 --bg:light-dark(oklch(96.6% .012 170),oklch(19% .035 262));
@@ -432,7 +431,7 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
 --navy:light-dark(oklch(29% .08 262),oklch(28% .06 262));
 --cream:oklch(95% .03 85);--gold:oklch(84% .1 85);
 --stamp:light-dark(oklch(50% .19 28),oklch(67% .17 28));
---num:"IBM Plex Mono","Zen Kaku Gothic New",monospace;--r:10px;
+--num:"IBM Plex Sans","Zen Kaku Gothic New",monospace;--r:10px;
 }
 body,#save,#cam span{font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif!important}
 .n,.sum b,.kv b,li .r b,.cap b,.br .v b,.yr b,#mini b,#amt,.hero .big,.pad button,#mlabel,h3 .n{font-family:var(--num)!important;font-feature-settings:"tnum";letter-spacing:-.01em}
@@ -475,12 +474,76 @@ nav button[aria-current=page] svg{color:var(--stamp)}
 #toast{border-radius:8px;bottom:calc(84px + env(safe-area-inset-bottom))}
 #dlg .box,#cdlg .box{border-radius:14px}
 
+@media(min-width:900px){
+  nav{background:var(--navy)!important;box-shadow:none!important}
+  nav::before{color:var(--gold);letter-spacing:.1em}
+  nav button{color:oklch(95% .03 85 / .72)}
+  nav button:hover{background-color:oklch(100% 0 0 / .07)!important}
+  nav button[aria-current=page]{background:oklch(100% 0 0 / .12)!important;color:var(--cream)}
+  nav button[aria-current=page] svg{color:var(--gold)}
+  header{background:var(--bg)!important;box-shadow:none!important}
+  #mnav,#mini{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink)}
+  #mnav button,#mini small{color:var(--sub)}
+  #mlabel,#mini b{color:var(--ink)}
+}
+/* ===== 動き（Animate UI の考え方：短く・状態を伝える・バネのような戻り） ===== */
+:root{--spring:cubic-bezier(.34,1.45,.64,1);--out:cubic-bezier(.16,1,.3,1)}
+/* 下のメニュー：選択の印が滑って移動 */
+#tabs{position:relative}
+#tabs::before{content:"";position:absolute;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));transition:transform .38s var(--spring),width .38s var(--spring);pointer-events:none;z-index:0}
+#tabs.mo-ready::before{opacity:1}
+#tabs button{position:relative;z-index:1}
+@media(max-width:899px){
+  #tabs::before{--h:3px;height:3px;border-radius:0 0 3px 3px;background:var(--stamp)}
+}
+@media(min-width:900px){
+  #tabs::before{border-radius:14px;background:oklch(100% 0 0 / .12)}
+  #tabs.mo-ready button[aria-current=page]{background:transparent!important}
+}
+/* たく／たま：枠が払った人の側へ滑る */
+#payer{position:relative}
+#payer::before{content:"";position:absolute;left:0;top:var(--y,0);width:var(--w,0);height:var(--h,0);transform:translateX(var(--x,0));border-radius:8px;background:var(--surface);box-shadow:0 1px 2px #0000001a,0 0 0 1.5px var(--ic,var(--hair));transition:transform .36s var(--spring),box-shadow .2s,width .36s var(--spring);z-index:0}
+#payer button{position:relative;z-index:1}
+#payer.mo-ready button[aria-pressed=true]{background:transparent!important;box-shadow:none!important}
+#payer button .dot{transition:transform .3s var(--spring)}
+#payer button[aria-pressed=true] .dot{transform:scale(1.35)}
+/* 金額：押すたびに軽く弾む */
+@keyframes mo-pop{0%{transform:scale(1)}35%{transform:scale(1.06)}70%{transform:scale(.985)}100%{transform:scale(1)}}
+#amt.pop{animation:mo-pop .3s var(--out)}
+/* 保存：できたらチェックが描かれる */
+#save{position:relative;overflow:hidden}
+#save.mo-ok,#save.mo-ok:disabled{background:var(--navy)!important;color:transparent!important;transition:none}
+#save.mo-ok::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;background:var(--gold);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation:mo-draw .42s var(--out) both}
+@keyframes mo-draw{from{clip-path:inset(0 100% 0 0);transform:scale(.7)}to{clip-path:inset(0 0 0 0);transform:none}}
+/* お知らせ：下からふわっと */
+#toast{transition:opacity .2s,transform .42s var(--spring)!important}
+/* 精算：ハンコが「ポン」、棒グラフが伸びる */
+@keyframes mo-stamp{0%{opacity:0;transform:scale(1.9) rotate(-2deg)}55%{opacity:.95;transform:scale(.94) rotate(-13deg)}100%{opacity:.9;transform:scale(1) rotate(-12deg)}}
+#v-settle:has(#unsettle) .hero::after{animation:mo-stamp .5s var(--out) .15s both}
+@keyframes mo-grow{from{transform:scaleX(0)}to{transform:none}}
+#v-settle .track i{transform-origin:left center;animation:mo-grow .6s var(--out) both}
+#v-settle .track i:nth-of-type(1){animation-delay:.05s}
+/* 画面の切り替え */
+section{animation:mo-in .24s var(--out)}
+@keyframes mo-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* カテゴリを選んだ瞬間 */
+@keyframes mo-tick{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:none}}
+.cats button.mo-just .ci{animation:mo-tick .34s var(--spring)}
+/* 動きを減らす設定の人には動かさない */
+@media(prefers-reduced-motion:reduce){
+  #tabs::before,#payer::before{transition:none}
+  #amt.pop,#save.mo-ok::after,#v-settle .hero::after,#v-settle .track i,section,.cats button .ci{animation:none!important}
+  #toast{transition:opacity .2s!important}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <h1 id="ttl"><a href="../" style="color:inherit;text-decoration:none">検証：通帳（いまの数字）</a></h1><button id="mini" hidden></button>
+  <h1 id="ttl"><a href="../" style="color:inherit;text-decoration:none">検証：通帳＋動きあり</a></h1><button id="mini" hidden></button>
   <div id="mnav" hidden><button id="prev" aria-label="前の月">‹</button><span id="mlabel" class="n"></span><button id="next" aria-label="次の月">›</button></div>
 </header>
 <h1 id="ptitle" hidden></h1>
@@ -617,7 +680,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -1236,6 +1299,60 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 if (!LIVE) Demo.init();
 $('#date').value = today();
 if (LIVE && !(store.get('fklab-pass') || mem.pass)) askPass(''); else load();
+// ===== 動き =====
+(function () {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  // 選択の印を、選ばれたボタンの位置へ動かす
+  function place(box, sel, colorVar) {
+    const b = box.querySelector(sel); if (!b) return;
+    const bar = box.id === 'tabs' && innerWidth < 900, bw = 28;
+    box.style.setProperty('--x', (bar ? b.offsetLeft + (b.offsetWidth - bw) / 2 : b.offsetLeft) + 'px');
+    box.style.setProperty('--y', (bar ? 0 : b.offsetTop) + 'px');
+    box.style.setProperty('--w', (bar ? bw : b.offsetWidth) + 'px');
+    if (innerWidth >= 900 || box.id === 'payer') box.style.setProperty('--h', b.offsetHeight + 'px'); else box.style.removeProperty('--h');
+    if (colorVar) box.style.setProperty('--ic', b.style.getPropertyValue('--c') || 'var(--hair)');
+    if (!box.classList.contains('mo-ready')) requestAnimationFrame(() => box.classList.add('mo-ready'));
+  }
+  const tabs = document.getElementById('tabs'), payer = document.getElementById('payer');
+  const upd = () => { place(tabs, 'button[aria-current=page]'); place(payer, 'button[aria-pressed=true]', true); };
+  new MutationObserver(upd).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+  new MutationObserver(upd).observe(payer, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  addEventListener('resize', upd); matchMedia('(min-width: 900px)').addEventListener('change', upd);
+  if (document.fonts) document.fonts.ready.then(upd);
+  // 印は最初は動かさずに置く（読み込み時に横から飛んでこないように）
+  [tabs, payer].forEach(el => { el.style.setProperty('--x', '0px'); });
+  new MutationObserver(() => { if (!document.querySelector('main').hidden) upd(); }).observe(document.querySelector('main'), { attributes: true, attributeFilter: ['hidden'] });
+  // 保存できたらチェック
+  const _toast = toast;
+  toast = function (msg) {
+    _toast(msg);
+    if (/^(保存しました|更新しました)/.test(String(msg))) {
+      const s = document.getElementById('save'); s.classList.remove('mo-ok'); void s.offsetWidth; s.classList.add('mo-ok');
+      clearTimeout(s._mo); s._mo = setTimeout(() => s.classList.remove('mo-ok'), 900);
+    }
+  };
+  // カテゴリを選んだ瞬間だけ、アイコンが跳ねる
+  document.getElementById('cats').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c;
+    requestAnimationFrame(() => { const nb = [...document.querySelectorAll('#cats button')].find(x => x.dataset.c === c); if (nb) nb.classList.add('mo-just'); });
+  });
+  // 精算額：数字がカウントアップ
+  let last = null;
+  const _rs = renderSettle;
+  renderSettle = function () {
+    _rs.apply(this, arguments);
+    const big = document.querySelector('#v-settle .hero .big'); if (!big) return;
+    const txt = big.textContent, to = Number(txt.replace(/[^\d]/g, ''));
+    const key = ui.ym + ':' + txt; if (key === last || !to || RM.matches) { last = key; return; }
+    last = key; const t0 = performance.now(), D = 650, fmt = n => '¥' + n.toLocaleString('ja-JP');
+    const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(2, -10 * p);
+      if (!big.isConnected) return; big.textContent = p < 1 ? fmt(Math.round(to * e)) : txt; if (p < 1) requestAnimationFrame(step); };
+    big.textContent = fmt(0); requestAnimationFrame(step);
+  };
+  // 精算タブを開いたときは毎回カウントアップ
+  const _go = go;
+  go = function (v) { if (v === 'settle') last = null; return _go.apply(this, arguments); };
+})();
 }
 </script>
 </body>
