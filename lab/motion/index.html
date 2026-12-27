@@ -584,6 +584,7 @@ section.mo-peer{position:absolute;left:0;right:0}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   #toast{transition:opacity .2s!important}
 }
+.bars .stk{transform-origin:50% 100%}
 </style>
 </head>
 <body>
@@ -726,7 +727,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '18';
+const APP_VERSION = '19';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -1411,6 +1412,8 @@ if (LIVE && !(store.get('fklab-pass') || mem.pass)) askPass(''); else load();
   const _go = go, _ra = renderAll;
   const R = { input: renderInput, list: renderList, settle: renderSettle, stats: renderStats };
   const dirty = new Set();
+  // データが変わったら、全部の画面を描き直し待ちにする
+  const _take = take; take = function () { ORDER.forEach(v => dirty.add(v)); return _take.apply(this, arguments); };
   let skip = null;
   renderInput = function () { if (skip === 'input') return; dirty.delete('input'); return R.input.apply(this, arguments); };
   renderList = function () { if (skip === 'list') return; dirty.delete('list'); return R.list.apply(this, arguments); };
@@ -1470,6 +1473,7 @@ if (LIVE && !(store.get('fklab-pass') || mem.pass)) askPass(''); else load();
       // 先に印と見た目を動かし始めてから、状態を切り替える
       const k = k1; ORDER.forEach((x, i) => { const s = sec(x); s.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1)'; s.style.transform = `translate3d(${(i - k) * 100}%,0,0)`; s.style.visibility = Math.abs(i - k) <= 1 || x === from ? 'visible' : 'hidden'; });
     }
+    ORDER.forEach(x => { sec(x).inert = x !== v; });
     skip = dirty.has(v) ? null : v; // もう描けていれば描き直さない
     try { _go(v); } finally { skip = null; }
     ORDER.forEach(x => sec(x).hidden = false);
@@ -1542,7 +1546,49 @@ if (LIVE && !(store.get('fklab-pass') || mem.pass)) askPass(''); else load();
   RM.addEventListener && RM.addEventListener('change', setPg);
   new MutationObserver(() => { if (!mainEl.hidden) setPg(); }).observe(mainEl, { attributes: true, attributeFilter: ['hidden'] });
   setPg();
-})();}
+
+  // ===== 集計：棒をタップして月を切り替えたとき、なめらかに =====
+  (function () {
+    const vs = document.getElementById('v-stats');
+    const scroller = () => root.classList.contains('pg') ? vs : document.scrollingElement;
+    const num = s => Number(String(s).replace(/[^\d]/g, '')) || 0;
+    const tween = (el, from, to, D) => { if (from === to || RM.matches) return; const t0 = performance.now(), f = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+      const st = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); if (!el.isConnected) return; el.textContent = f(from + (to - from) * e); if (p < 1) requestAnimationFrame(st); else el.textContent = f(to); };
+      el.textContent = f(from); requestAnimationFrame(st); };
+    vs.addEventListener('click', e => {
+      const b = e.target.closest('button[data-ym]'); if (!b || ui.smode === 'year' || b.getAttribute('aria-current') === 'true') return;
+      const chart = vs.querySelector('.chart'); if (!chart) return;
+      const snap = { top: chart.getBoundingClientRect().top, rows: {}, cap: (vs.querySelector('.cap b') || {}).textContent, cur: (vs.querySelector('.bars button[aria-current=true]') || {}).dataset };
+      vs.querySelectorAll('.br').forEach(r => { const k = r.querySelector('.nm').textContent.trim(); snap.rows[k] = { w: r.querySelector('.track i').style.width, v: num(r.querySelector('.v b').textContent) }; });
+      const oldCur = snap.cur && snap.cur.ym;
+      requestAnimationFrame(() => {
+        const ch = vs.querySelector('.chart'); if (!ch) return;
+        // 1) グラフを指の下に置いたまま（上の一覧の長さが変わっても動かない）
+        const dy = ch.getBoundingClientRect().top - snap.top; if (Math.abs(dy) > 1) scroller().scrollTop += dy;
+        if (RM.matches) return;
+        // 2) カテゴリの棒：前の月の長さから伸び縮み、金額は数字が動く
+        const T = 'width .5s cubic-bezier(.2,.9,.25,1)';
+        vs.querySelectorAll('.br').forEach((r, idx) => {
+          const k = r.querySelector('.nm').textContent.trim(), bar = r.querySelector('.track i'), vb = r.querySelector('.v b'), o = snap.rows[k];
+          const to = bar.style.width; bar.style.transition = 'none';
+          if (o) { bar.style.width = o.w; tween(vb, o.v, num(vb.textContent), 450); }
+          else { bar.style.width = '0%'; r.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: idx * 18, easing: 'ease-out', fill: 'backwards' }); }
+          void bar.offsetWidth; bar.style.transition = T; bar.style.width = to;
+        });
+        // 3) 月の合計の数字
+        const cb = vs.querySelector('.cap b'); if (cb && snap.cap) tween(cb, num(snap.cap), num(cb.textContent), 450);
+        // 4) 選んだ棒が浮き上がる／前の棒は控えめに
+        const nb = vs.querySelector('.bars button[aria-current=true] .stk'), ob = oldCur && vs.querySelector('.bars button[data-ym="' + oldCur + '"] .stk');
+        if (nb) nb.animate([{ opacity: .45, transform: 'scaleY(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)', transformOrigin: 'bottom' });
+        if (ob) ob.animate([{ opacity: 1 }, { opacity: .45 }], { duration: 260, easing: 'ease-out' });
+        const em = vs.querySelector('.bars button[aria-current=true] em'); if (em) em.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        // 5) 「〇月のようす」の文章はふわっと入れ替え
+        const ins = vs.querySelector('.ins'); if (ins) ins.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+      });
+    }, true);
+  })();
+})();
+}
 </script>
 </body>
 </html>
