@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>検証：通帳＋動きあり｜ふたりの家計簿</title>
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
@@ -486,6 +486,10 @@ nav button[aria-current=page] svg{color:var(--stamp)}
   #mnav button,#mini small{color:var(--sub)}
   #mlabel,#mini b{color:var(--ink)}
 }
+
+/* ダブルタップで拡大しない（ピンチでの拡大は残す） */
+*{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ===== 動き（Animate UI の考え方：短く・状態を伝える・バネのような戻り） ===== */
 :root{--spring:cubic-bezier(.34,1.45,.64,1);--out:cubic-bezier(.16,1,.3,1)}
 /* 下のメニュー：選択の印が滑って移動 */
@@ -532,10 +536,38 @@ section{animation:mo-in .24s var(--out)}
 /* カテゴリを選んだ瞬間 */
 @keyframes mo-tick{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:none}}
 .cats button.mo-just .ci{animation:mo-tick .34s var(--spring)}
+/* タブの切り替え（タップ）：iPhoneのように横へ滑る */
+@supports (view-transition-name:none){
+  main{view-transition-name:fk-main} nav{view-transition-name:fk-nav} header{view-transition-name:fk-head}
+  section{animation:none}
+  ::view-transition-group(fk-main){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.9,.25,1)}
+  ::view-transition-old(fk-main){animation:mo-out-f .4s cubic-bezier(.2,.9,.25,1) both}
+  ::view-transition-new(fk-main){animation:mo-in-f .4s cubic-bezier(.2,.9,.25,1) both}
+  ::view-transition-image-pair(fk-main){isolation:auto}
+  ::view-transition-old(fk-main),::view-transition-new(fk-main){mix-blend-mode:normal}
+  html[data-dir=back]::view-transition-old(fk-main){animation-name:mo-out-b}
+  html[data-dir=back]::view-transition-new(fk-main){animation-name:mo-in-b}
+  ::view-transition-old(fk-nav){display:none} ::view-transition-new(fk-nav){animation:none}
+  ::view-transition-old(fk-head),::view-transition-new(fk-head){animation-duration:.2s}
+}
+@keyframes mo-out-f{to{transform:translateX(-100%)}}
+@keyframes mo-in-f{from{transform:translateX(100%)}}
+@keyframes mo-out-b{to{transform:translateX(100%)}}
+@keyframes mo-in-b{from{transform:translateX(-100%)}}
+@keyframes mo-fb-f{from{transform:translateX(40px);opacity:0}}@keyframes mo-fb-b{from{transform:translateX(-40px);opacity:0}}
+section.mo-slide{animation:mo-fb-f .34s cubic-bezier(.2,.9,.25,1)}
+html[data-dir=back] section.mo-slide{animation-name:mo-fb-b}
+/* スワイプ中 */
+main{position:relative}
+main.mo-drag{overflow-x:clip}
+main.mo-drag section{animation:none;will-change:transform}
+section.mo-peer{position:absolute;left:0;right:0}
+#tabs.mo-drag::before{transition:none}
 /* 動きを減らす設定の人には動かさない */
 @media(prefers-reduced-motion:reduce){
   #tabs::before,#payer::before{transition:none}
   #amt.pop,#save.mo-ok::after,#v-settle .hero::after,#v-settle .track i,section,.cats button .ci{animation:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   #toast{transition:opacity .2s!important}
 }
 </style>
@@ -1349,9 +1381,96 @@ if (LIVE && !(store.get('fklab-pass') || mem.pass)) askPass(''); else load();
       if (!big.isConnected) return; big.textContent = p < 1 ? fmt(Math.round(to * e)) : txt; if (p < 1) requestAnimationFrame(step); };
     big.textContent = fmt(0); requestAnimationFrame(step);
   };
-  // 精算タブを開いたときは毎回カウントアップ
+  // ===== タブの切り替え：iPhoneアプリのように横に滑る =====
+  const ORDER = ['input', 'list', 'settle', 'stats'];
+  const sec = v => document.getElementById('v-' + v);
+  const root = document.documentElement, mainEl = document.querySelector('main');
   const _go = go;
-  go = function (v) { if (v === 'settle') last = null; return _go.apply(this, arguments); };
+  let skip = null; // スワイプで先に描いた画面は、もう一度描かない
+  const _ri = renderInput, _rl = renderList, _rs2 = renderSettle, _rt = renderStats;
+  renderInput = function () { if (skip === 'input') return; return _ri.apply(this, arguments); };
+  renderList = function () { if (skip === 'list') return; return _rl.apply(this, arguments); };
+  renderSettle = function () { if (skip === 'settle') return; return _rs2.apply(this, arguments); };
+  renderStats = function () { if (skip === 'stats') return; return _rt.apply(this, arguments); };
+  go = function (v, opt) {
+    const from = ui.view;
+    if (v === 'settle' && !(opt && opt.swiped)) last = null;
+    if (v === from || RM.matches || (opt && opt.swiped) || !mainEl || mainEl.hidden) return _go(v);
+    root.dataset.dir = ORDER.indexOf(v) > ORDER.indexOf(from) ? 'fwd' : 'back';
+    if (document.startViewTransition) { document.startViewTransition(() => _go(v)); return; }
+    _go(v); const s = sec(v); s.classList.remove('mo-slide'); void s.offsetWidth; s.classList.add('mo-slide');
+  };
+
+  // ===== 画面全体を左右にスワイプして切り替え =====
+  let d = null;
+  const blocked = t => t.closest('.hs, .hsw, input, textarea, select, #dlg, #cdlg, #lock, [data-noswipe]');
+  const tabX = v => { const b = tabs.querySelector('[data-v="' + v + '"]'); if (!b) return null;
+    const bar = innerWidth < 900, bw = 28; return bar ? b.offsetLeft + (b.offsetWidth - bw) / 2 : b.offsetLeft; };
+  const tabY = v => { const b = tabs.querySelector('[data-v="' + v + '"]'); return b ? b.offsetTop : 0; };
+  function begin(dir) {
+    const cur = sec(ui.view), nv = ORDER[ORDER.indexOf(ui.view) + dir];
+    d.cur = cur; d.nv = nv; d.dir = dir;
+    mainEl.classList.add('mo-drag'); tabs.classList.add('mo-drag');
+    if (!nv) return;
+    if (ui.view === 'input' && ui.editId) { d.nv = null; return; } // 編集中は動かさない
+    const n = sec(nv), saveView = ui.view;
+    n.classList.add('mo-peer'); n.style.top = (cur.offsetTop + scrollY) + 'px';
+    n.style.transform = `translate3d(${dir * innerWidth}px,0,0)`; n.hidden = false;
+    ui.view = nv; try { ({ input: _ri, list: _rl, settle: renderSettle, stats: _rt })[nv](); } finally { ui.view = saveView; }
+    d.n = n;
+  }
+  function paint(dx) {
+    const W = innerWidth; let x = dx;
+    if (!d.n) x = dx * 0.28; // 端はゴムのように少しだけ
+    d.cur.style.transform = `translate3d(${x}px,0,0)`;
+    if (d.n) {
+      d.n.style.transform = `translate3d(${x + d.dir * W}px,0,0)`;
+      const p = Math.min(1, Math.abs(x) / W), a = tabX(ui.view), b = tabX(d.nv);
+      tabs.style.setProperty('--x', (a + (b - a) * p) + 'px');
+      if (innerWidth >= 900) tabs.style.setProperty('--y', (tabY(ui.view) + (tabY(d.nv) - tabY(ui.view)) * p) + 'px');
+    }
+  }
+  function cleanup() {
+    [d.cur, d.n].forEach(el => { if (!el) return; el.style.transform = ''; el.style.transition = ''; el.style.top = ''; el.classList.remove('mo-peer'); });
+    mainEl.classList.remove('mo-drag'); tabs.classList.remove('mo-drag');
+  }
+  function end(vx) {
+    const W = innerWidth, dx = d.dx;
+    const done = d.n && (Math.abs(dx) > W * 0.3 || (Math.abs(vx) > 0.45 && Math.sign(vx) === -d.dir)) && Math.sign(dx) === -d.dir;
+    const T = 'transform .34s cubic-bezier(.2,.9,.25,1)';
+    const dd = d; d = null;
+    if (dd.n) dd.n.style.transition = T; dd.cur.style.transition = T; tabs.classList.remove('mo-drag');
+    if (done) {
+      dd.cur.style.transform = `translate3d(${-dd.dir * W}px,0,0)`; dd.n.style.transform = 'translate3d(0,0,0)';
+      const fin = () => { d = dd; cleanup(); d = null; skip = dd.nv; try { go(dd.nv, { swiped: true }); } finally { skip = null; } };
+      setTimeout(fin, 340);
+    } else {
+      dd.cur.style.transform = 'translate3d(0,0,0)'; if (dd.n) dd.n.style.transform = `translate3d(${dd.dir * W}px,0,0)`;
+      upd();
+      setTimeout(() => { d = dd; cleanup(); if (dd.n) dd.n.hidden = true; d = null; }, 340);
+    }
+  }
+  if (mainEl && !RM.matches) {
+    mainEl.addEventListener('touchstart', e => {
+      if (d || e.touches.length !== 1 || ui.busy || blocked(e.target)) { return; }
+      const t = e.touches[0]; d = { x0: t.clientX, y0: t.clientY, dx: 0, lock: null, t: e.timeStamp, lx: t.clientX, lt: e.timeStamp, vx: 0 };
+    }, { passive: true });
+    mainEl.addEventListener('touchmove', e => {
+      if (!d || d.lock === 'v') return;
+      const t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
+      if (!d.lock) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) { d.lock = 'h'; begin(dx < 0 ? 1 : -1); } else { d.lock = 'v'; return; }
+      }
+      e.preventDefault();
+      const dt = e.timeStamp - d.lt; if (dt > 0) d.vx = 0.7 * ((t.clientX - d.lx) / dt) + 0.3 * d.vx; d.lx = t.clientX; d.lt = e.timeStamp;
+      d.dx = d.n ? (d.dir > 0 ? Math.min(0, dx) : Math.max(0, dx)) : dx; paint(d.dx);
+    }, { passive: false });
+    const stop = () => { if (!d) return; if (d.lock !== 'h') { d = null; return; } end(d.vx); };
+    mainEl.addEventListener('touchend', stop); mainEl.addEventListener('touchcancel', stop);
+    // スワイプのあとの「タップ」を押したことにしない
+    mainEl.addEventListener('click', e => { if (mainEl.classList.contains('mo-drag')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
 })();
 }
 </script>

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>検証：いまの本番（動きなし）｜ふたりの家計簿</title>
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
@@ -486,6 +486,10 @@ nav button[aria-current=page] svg{color:var(--stamp)}
   #mnav button,#mini small{color:var(--sub)}
   #mlabel,#mini b{color:var(--ink)}
 }
+
+/* ダブルタップで拡大しない（ピンチでの拡大は残す） */
+*{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 </head>
 <body>
