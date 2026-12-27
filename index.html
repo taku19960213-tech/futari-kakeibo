@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ふたりの家計簿">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#142953" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#182846" media="(prefers-color-scheme: dark)">
 <meta name="description" content="ふたりで使う共有の家計簿です。">
 <meta property="og:title" content="ふたりの家計簿">
 <meta property="og:description" content="ふたりで使う共有の家計簿です。">
@@ -22,7 +22,7 @@
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f4);--sub:light-dark(#5c5c66,#a3a3ad);
@@ -431,6 +431,75 @@ h2{font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.04em;margin:2
 #shopsw{margin-top:8px}
 #shopsw .shops{margin-top:0}
 @media(max-height:820px){#shopsw{margin-top:6px}}
+
+/* ===== 通帳デザイン（v18） ===== */
+
+:root{
+--bg:light-dark(oklch(96.6% .012 170),oklch(19% .035 262));
+--surface:light-dark(oklch(99.4% .004 170),oklch(24% .035 262));
+--card:light-dark(oklch(93% .016 170),oklch(29% .035 262));
+--ink:light-dark(oklch(26% .065 262),oklch(94% .018 85));
+--sub:light-dark(oklch(47% .035 250),oklch(77% .02 85));
+--line:light-dark(oklch(86% .028 175),oklch(35% .03 262));
+--hair:light-dark(oklch(82% .03 175),oklch(40% .03 262));
+--navy:light-dark(oklch(29% .08 262),oklch(28% .06 262));
+--cream:oklch(95% .03 85);--gold:oklch(84% .1 85);
+--stamp:light-dark(oklch(50% .19 28),oklch(67% .17 28));
+--num:"IBM Plex Sans","Zen Kaku Gothic New",monospace;--r:10px;
+}
+body,#save,#cam span{font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif!important}
+.n,.sum b,.kv b,li .r b,.cap b,.br .v b,.yr b,#mini b,#amt,.hero .big,.pad button,#mlabel,h3 .n{font-family:var(--num)!important;font-feature-settings:"tnum";letter-spacing:-.01em}
+/* 表紙：紺の帯 */
+header{background:var(--navy);box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);-webkit-backdrop-filter:none;backdrop-filter:none;padding:12px 0 10px}
+header h1{color:var(--gold);letter-spacing:.12em;font-weight:700}
+#mnav,#mini{background:oklch(100% 0 0 / .1);box-shadow:inset 0 0 0 1px oklch(100% 0 0 / .22);color:var(--cream)}
+#mnav button,#mini small{color:oklch(95% .03 85 / .8)}#mlabel,#mini b{color:var(--cream)}
+#ptitle{font-size:26px;letter-spacing:.08em;margin-top:14px}
+/* 罫線の紙 */
+.sum,#lbody ul,#recent ul,.rows,.hist,.ins,.chart,.yr div,.empty,.note,.srch input,.row2 input,#demo,.pend{border-radius:var(--r);box-shadow:none;border:1px solid var(--hair)}
+.sum{background:var(--surface);border-top:4px double var(--navy)}
+@media(prefers-color-scheme:dark){.sum,.hero{border-top-color:var(--gold)!important}}
+li button{border-bottom:1px solid var(--line)}
+h3{font-family:var(--num);letter-spacing:.04em}
+.ptag{border-radius:4px;background:none;border:1px solid var(--c);color:var(--ink);font-weight:600}
+.ptag::before{display:none}
+/* ハンコ */
+.badge{background:none;color:var(--stamp);border:2px solid var(--stamp);border-radius:999px;padding:1px 9px;transform:rotate(-8deg);display:inline-block;font-weight:700;letter-spacing:.12em}
+.hero{background:var(--surface);border-top:4px double var(--navy)!important;color:var(--ink);border:1px solid var(--hair);box-shadow:none;border-radius:var(--r);text-align:left;position:relative;overflow:hidden}
+.hero .dir{color:var(--sub)}.hero p{color:var(--sub)}
+.hero .big{letter-spacing:-.03em}
+#v-settle:has(#unsettle) .hero::after{content:"精算済";position:absolute;right:18px;top:18px;width:76px;height:76px;border:3px solid var(--stamp);border-radius:50%;color:var(--stamp);display:grid;place-items:center;font:700 17px "Zen Kaku Gothic New",sans-serif;letter-spacing:.1em;transform:rotate(-12deg);opacity:.9}
+/* 入力 */
+.seg{background:var(--card);border-radius:10px}.seg button{border-radius:8px}
+.cats button{border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.cats button[aria-pressed=true]{background:var(--navy);color:var(--cream);box-shadow:none}
+.cats button[aria-pressed=true] .ci{color:var(--gold)}
+.shops button{border-radius:6px}
+#save{background:var(--navy);color:var(--cream);border-radius:10px;box-shadow:none}
+#save:disabled{background:var(--card);color:var(--sub)}
+.btn{border-radius:10px}.btn:not(.o):not(.red){background:var(--navy);color:var(--cream)}
+.tog,.tog button{border-radius:8px}
+/* 下のメニュー：ふつうの帯（ガラスにしない） */
+@media(max-width:899px){nav{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:0;}}
+nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 var(--hair);padding-bottom:env(safe-area-inset-bottom)}
+nav button[aria-current=page]{background:none;color:var(--navy)}
+nav button[aria-current=page] svg{color:var(--stamp)}
+@media(prefers-color-scheme:dark){nav button[aria-current=page]{color:var(--cream)}}
+#toast{border-radius:8px;bottom:calc(84px + env(safe-area-inset-bottom))}
+#dlg .box,#cdlg .box{border-radius:14px}
+
+@media(min-width:900px){
+  nav{background:var(--navy)!important;box-shadow:none!important}
+  nav::before{color:var(--gold);letter-spacing:.1em}
+  nav button{color:oklch(95% .03 85 / .72)}
+  nav button:hover{background-color:oklch(100% 0 0 / .07)!important}
+  nav button[aria-current=page]{background:oklch(100% 0 0 / .12)!important;color:var(--cream)}
+  nav button[aria-current=page] svg{color:var(--gold)}
+  header{background:var(--bg)!important;box-shadow:none!important}
+  #mnav,#mini{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink)}
+  #mnav button,#mini small{color:var(--sub)}
+  #mlabel,#mini b{color:var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -573,7 +642,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
