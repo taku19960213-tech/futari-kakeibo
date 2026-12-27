@@ -557,6 +557,20 @@ section{animation:mo-in .24s var(--out)}
 @keyframes mo-fb-f{from{transform:translateX(40px);opacity:0}}@keyframes mo-fb-b{from{transform:translateX(-40px);opacity:0}}
 section.mo-slide{animation:mo-fb-f .34s cubic-bezier(.2,.9,.25,1)}
 html[data-dir=back] section.mo-slide{animation-name:mo-fb-b}
+/* ===== スマホ：4つの画面を横に並べた「帯」 ===== */
+html.pg,html.pg body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.pg .app{height:100dvh;min-height:0;padding-bottom:0;overflow:hidden}
+html.pg #ptitle,html.pg #demo{display:none!important}
+html.pg main{flex:1;min-height:0;position:relative;display:block;margin:0 -16px;overflow:hidden}
+html.pg main>section{position:absolute;inset:0;display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  padding:0 16px calc(104px + env(safe-area-inset-bottom));animation:none!important;will-change:transform;backface-visibility:hidden;contain:paint}
+html.pg main>section[hidden]{display:block!important}
+html.pg main>#v-input,html.pg main>#v-input[hidden]{display:flex!important;flex-direction:column;padding-top:12px}
+@media(max-height:820px){html.pg main>section{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-height:700px){html.pg main>#v-input,html.pg main>#v-input[hidden]{padding-top:0}html.pg main>section{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
+html.pg main>section[data-title]::before{content:attr(data-title);display:block;font-size:26px;font-weight:700;letter-spacing:.08em;line-height:1.3;color:var(--ink);margin:14px 0 4px}
+/* 着いたときにもう一度（精算の棒とハンコ） */
+html.pg #v-settle:not(.mo-arrive) .track i,html.pg #v-settle:not(.mo-arrive):has(#unsettle) .hero::after{animation:none}
 /* スワイプ中 */
 main{position:relative}
 main.mo-drag{overflow-x:clip}
@@ -1376,103 +1390,159 @@ if (LIVE && !(store.get('fklab-pass') || mem.pass)) askPass(''); else load();
     const big = document.querySelector('#v-settle .hero .big'); if (!big) return;
     const txt = big.textContent, to = Number(txt.replace(/[^\d]/g, ''));
     const key = ui.ym + ':' + txt; if (key === last || !to || RM.matches) { last = key; return; }
-    last = key; const t0 = performance.now(), D = 650, fmt = n => '¥' + n.toLocaleString('ja-JP');
+    if (document.documentElement.classList.contains('pg') && ui.view !== 'settle') { last = key; return; }
+    last = key; if (!document.documentElement.classList.contains('pg')) countUp(big);
+  };
+  function countUp(big) {
+    if (RM.matches) return; const txt = big.dataset.v || big.textContent; big.dataset.v = txt;
+    const to = Number(txt.replace(/[^\d]/g, '')); if (!to) return;
+    const t0 = performance.now(), D = 650, fmt = n => '¥' + n.toLocaleString('ja-JP');
     const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(2, -10 * p);
       if (!big.isConnected) return; big.textContent = p < 1 ? fmt(Math.round(to * e)) : txt; if (p < 1) requestAnimationFrame(step); };
     big.textContent = fmt(0); requestAnimationFrame(step);
-  };
-  // ===== タブの切り替え：iPhoneアプリのように横に滑る =====
+  }
+  // ===== タブの切り替え：4つの画面を横に並べて、帯ごと滑らせる（iPhoneアプリと同じ作り） =====
   const ORDER = ['input', 'list', 'settle', 'stats'];
+  const TITLE = { list: '明細', settle: '精算', stats: '集計' };
   const sec = v => document.getElementById('v-' + v);
   const root = document.documentElement, mainEl = document.querySelector('main');
-  const _go = go;
-  let skip = null; // スワイプで先に描いた画面は、もう一度描かない
-  const _ri = renderInput, _rl = renderList, _rs2 = renderSettle, _rt = renderStats;
-  renderInput = function () { if (skip === 'input') return; return _ri.apply(this, arguments); };
-  renderList = function () { if (skip === 'list') return; return _rl.apply(this, arguments); };
-  renderSettle = function () { if (skip === 'settle') return; return _rs2.apply(this, arguments); };
-  renderStats = function () { if (skip === 'stats') return; return _rt.apply(this, arguments); };
+  const isPg = () => innerWidth < 900 && !RM.matches;
+  ORDER.forEach(v => { if (TITLE[v]) sec(v).dataset.title = TITLE[v]; });
+  const _go = go, _ra = renderAll;
+  const R = { input: renderInput, list: renderList, settle: renderSettle, stats: renderStats };
+  const dirty = new Set();
+  let skip = null;
+  renderInput = function () { if (skip === 'input') return; dirty.delete('input'); return R.input.apply(this, arguments); };
+  renderList = function () { if (skip === 'list') return; dirty.delete('list'); return R.list.apply(this, arguments); };
+  renderSettle = function () { if (skip === 'settle') return; dirty.delete('settle'); return R.settle.apply(this, arguments); };
+  renderStats = function () { if (skip === 'stats') return; dirty.delete('stats'); return R.stats.apply(this, arguments); };
+  // 見ていない画面も、手が空いたときに描いておく（スワイプしたとき、もう描けている状態にする）
+  let idleT = 0;
+  const prerender = () => {
+    clearTimeout(idleT);
+    idleT = setTimeout(function step() {
+      if (!root.classList.contains('pg') || drag) return;
+      const k = ORDER.indexOf(ui.view), cand = [ORDER[k - 1], ORDER[k + 1], ...ORDER].filter(v => v && v !== ui.view && dirty.has(v));
+      if (!cand.length) return;
+      const v = cand[0], sv = ui.view; ui.view = v; try { R[v](); } finally { ui.view = sv; } dirty.delete(v);
+      idleT = setTimeout(step, 30);
+    }, 120);
+  };
+  renderAll = function () {
+    ORDER.forEach(v => { if (v !== ui.view) dirty.add(v); });
+    const r = _ra.apply(this, arguments);
+    if (root.classList.contains('pg')) { ORDER.forEach(v => sec(v).hidden = false); prerender(); }
+    return r;
+  };
+  // 帯の位置
+  const W = () => mainEl.clientWidth;
+  function lay(curV, dx, anim) {
+    const k = ORDER.indexOf(curV);
+    ORDER.forEach((v, i) => {
+      const s = sec(v), off = i - k;
+      s.style.transition = anim ? 'transform .42s cubic-bezier(.2,.9,.25,1)' : 'none';
+      s.style.transform = `translate3d(calc(${off * 100}% + ${dx || 0}px),0,0)`;
+      s.style.visibility = (Math.abs(off) <= 1 || anim) ? 'visible' : 'hidden';
+      s.inert = v !== curV;
+    });
+  }
+  function setPg() {
+    const on = isPg();
+    root.classList.toggle('pg', on);
+    if (on) { ORDER.forEach(v => sec(v).hidden = false); lay(ui.view, 0, false); prerender(); }
+    else ORDER.forEach(v => { const s = sec(v); s.style.transform = s.style.transition = s.style.visibility = ''; s.inert = false; s.hidden = v !== ui.view; });
+  }
+  // 着いたときの演出（カウントアップ・棒グラフ・ハンコ）をもう一度
+  function arrive(v) {
+    const s = sec(v); s.classList.remove('mo-arrive'); void s.offsetWidth; s.classList.add('mo-arrive');
+    if (v === 'settle') { last = null; const big = s.querySelector('.hero .big'); if (big) countUp(big); }
+  }
+  let moving = 0;
+  function slideTo(v, fromDx) {
+    const from = ui.view, k0 = ORDER.indexOf(from), k1 = ORDER.indexOf(v), dir = Math.sign(k1 - k0);
+    if (Math.abs(k1 - k0) > 1) { // 離れたタブは、隣にいるように見せてから滑らせる
+      ORDER.forEach((x, i) => { if (x !== from && x !== v) { sec(x).style.transition = 'none'; sec(x).style.visibility = 'hidden'; } });
+      const t = sec(v); t.style.transition = 'none'; t.style.visibility = 'visible'; t.style.transform = `translate3d(calc(${dir * 100}% + ${fromDx || 0}px),0,0)`;
+      void t.offsetWidth;
+      sec(from).style.transition = t.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1)';
+      sec(from).style.transform = `translate3d(${-dir * 100}%,0,0)`; t.style.transform = 'translate3d(0,0,0)';
+    } else {
+      // 先に印と見た目を動かし始めてから、状態を切り替える
+      const k = k1; ORDER.forEach((x, i) => { const s = sec(x); s.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1)'; s.style.transform = `translate3d(${(i - k) * 100}%,0,0)`; s.style.visibility = Math.abs(i - k) <= 1 || x === from ? 'visible' : 'hidden'; });
+    }
+    skip = dirty.has(v) ? null : v; // もう描けていれば描き直さない
+    try { _go(v); } finally { skip = null; }
+    ORDER.forEach(x => sec(x).hidden = false);
+    if (v === 'input') renderInput(); // 入力画面は最新に（候補の横スクロールなど）
+    const id = ++moving;
+    setTimeout(() => { if (id !== moving) return; lay(ui.view, 0, false); }, 440);
+    arrive(v);
+  }
   go = function (v, opt) {
     const from = ui.view;
-    if (v === 'settle' && !(opt && opt.swiped)) last = null;
-    if (v === from || RM.matches || (opt && opt.swiped) || !mainEl || mainEl.hidden) return _go(v);
+    if (!mainEl || mainEl.hidden || v === from) { if (v === 'settle') last = null; return _go(v); }
+    if (root.classList.contains('pg')) return slideTo(v, opt && opt.dx);
+    if (v === 'settle') last = null;
+    if (RM.matches) return _go(v);
     root.dataset.dir = ORDER.indexOf(v) > ORDER.indexOf(from) ? 'fwd' : 'back';
     if (document.startViewTransition) { document.startViewTransition(() => _go(v)); return; }
     _go(v); const s = sec(v); s.classList.remove('mo-slide'); void s.offsetWidth; s.classList.add('mo-slide');
   };
 
-  // ===== 画面全体を左右にスワイプして切り替え =====
-  let d = null;
+  // ===== 画面全体を左右にスワイプして切り替え（指に吸い付く） =====
+  let drag = null;
   const blocked = t => t.closest('.hs, .hsw, input, textarea, select, #dlg, #cdlg, #lock, [data-noswipe]');
-  const tabX = v => { const b = tabs.querySelector('[data-v="' + v + '"]'); if (!b) return null;
-    const bar = innerWidth < 900, bw = 28; return bar ? b.offsetLeft + (b.offsetWidth - bw) / 2 : b.offsetLeft; };
-  const tabY = v => { const b = tabs.querySelector('[data-v="' + v + '"]'); return b ? b.offsetTop : 0; };
-  function begin(dir) {
-    const cur = sec(ui.view), nv = ORDER[ORDER.indexOf(ui.view) + dir];
-    d.cur = cur; d.nv = nv; d.dir = dir;
-    mainEl.classList.add('mo-drag'); tabs.classList.add('mo-drag');
-    if (!nv) return;
-    if (ui.view === 'input' && ui.editId) { d.nv = null; return; } // 編集中は動かさない
-    const n = sec(nv), saveView = ui.view;
-    n.classList.add('mo-peer'); n.style.top = (cur.offsetTop + scrollY) + 'px';
-    n.style.transform = `translate3d(${dir * innerWidth}px,0,0)`; n.hidden = false;
-    ui.view = nv; try { ({ input: _ri, list: _rl, settle: renderSettle, stats: _rt })[nv](); } finally { ui.view = saveView; }
-    d.n = n;
-  }
-  function paint(dx) {
-    const W = innerWidth; let x = dx;
-    if (!d.n) x = dx * 0.28; // 端はゴムのように少しだけ
-    d.cur.style.transform = `translate3d(${x}px,0,0)`;
-    if (d.n) {
-      d.n.style.transform = `translate3d(${x + d.dir * W}px,0,0)`;
-      const p = Math.min(1, Math.abs(x) / W), a = tabX(ui.view), b = tabX(d.nv);
-      tabs.style.setProperty('--x', (a + (b - a) * p) + 'px');
-      if (innerWidth >= 900) tabs.style.setProperty('--y', (tabY(ui.view) + (tabY(d.nv) - tabY(ui.view)) * p) + 'px');
-    }
-  }
-  function cleanup() {
-    [d.cur, d.n].forEach(el => { if (!el) return; el.style.transform = ''; el.style.transition = ''; el.style.top = ''; el.classList.remove('mo-peer'); });
-    mainEl.classList.remove('mo-drag'); tabs.classList.remove('mo-drag');
-  }
-  function end(vx) {
-    const W = innerWidth, dx = d.dx;
-    const done = d.n && (Math.abs(dx) > W * 0.3 || (Math.abs(vx) > 0.45 && Math.sign(vx) === -d.dir)) && Math.sign(dx) === -d.dir;
-    const T = 'transform .34s cubic-bezier(.2,.9,.25,1)';
-    const dd = d; d = null;
-    if (dd.n) dd.n.style.transition = T; dd.cur.style.transition = T; tabs.classList.remove('mo-drag');
-    if (done) {
-      dd.cur.style.transform = `translate3d(${-dd.dir * W}px,0,0)`; dd.n.style.transform = 'translate3d(0,0,0)';
-      const fin = () => { d = dd; cleanup(); d = null; skip = dd.nv; try { go(dd.nv, { swiped: true }); } finally { skip = null; } };
-      setTimeout(fin, 340);
-    } else {
-      dd.cur.style.transform = 'translate3d(0,0,0)'; if (dd.n) dd.n.style.transform = `translate3d(${dd.dir * W}px,0,0)`;
-      upd();
-      setTimeout(() => { d = dd; cleanup(); if (dd.n) dd.n.hidden = true; d = null; }, 340);
-    }
-  }
-  if (mainEl && !RM.matches) {
+  const tabX = v => { const b = tabs.querySelector('[data-v="' + v + '"]'); return b ? b.offsetLeft + (b.offsetWidth - 28) / 2 : 0; };
+  if (mainEl) {
     mainEl.addEventListener('touchstart', e => {
-      if (d || e.touches.length !== 1 || ui.busy || blocked(e.target)) { return; }
-      const t = e.touches[0]; d = { x0: t.clientX, y0: t.clientY, dx: 0, lock: null, t: e.timeStamp, lx: t.clientX, lt: e.timeStamp, vx: 0 };
+      if (!root.classList.contains('pg') || drag || e.touches.length !== 1 || ui.busy || blocked(e.target)) return;
+      const t = e.touches[0]; drag = { x0: t.clientX, y0: t.clientY, dx: 0, lock: null, lx: t.clientX, lt: e.timeStamp, vx: 0 };
     }, { passive: true });
     mainEl.addEventListener('touchmove', e => {
-      if (!d || d.lock === 'v') return;
+      const d = drag; if (!d || d.lock === 'v') return;
       const t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
       if (!d.lock) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.2) { d.lock = 'h'; begin(dx < 0 ? 1 : -1); } else { d.lock = 'v'; return; }
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+          d.lock = 'h'; d.dir = dx < 0 ? 1 : -1; d.nv = ORDER[ORDER.indexOf(ui.view) + d.dir];
+          if (ui.view === 'input' && ui.editId) d.nv = null;
+          if (d.nv && dirty.has(d.nv)) { const sv = ui.view; ui.view = d.nv; try { R[d.nv](); } finally { ui.view = sv; } dirty.delete(d.nv); }
+          d.x0 = t.clientX; // 動き出した位置から指に合わせる（最初にカクッと飛ばない）
+          tabs.classList.add('mo-drag'); mainEl.classList.add('mo-drag');
+          ORDER.forEach(v => { sec(v).style.transition = 'none'; });
+          d.ax = tabX(ui.view); d.bx = d.nv ? tabX(d.nv) : d.ax;
+        } else { d.lock = 'v'; return; }
       }
       e.preventDefault();
-      const dt = e.timeStamp - d.lt; if (dt > 0) d.vx = 0.7 * ((t.clientX - d.lx) / dt) + 0.3 * d.vx; d.lx = t.clientX; d.lt = e.timeStamp;
-      d.dx = d.n ? (d.dir > 0 ? Math.min(0, dx) : Math.max(0, dx)) : dx; paint(d.dx);
+      const dt = e.timeStamp - d.lt; if (dt > 0) d.vx = 0.75 * ((t.clientX - d.lx) / dt) + 0.25 * d.vx; d.lx = t.clientX; d.lt = e.timeStamp;
+      let x = t.clientX - d.x0;
+      if (d.nv) x = d.dir > 0 ? Math.min(0, x) : Math.max(0, x);
+      else x = x / (1 + Math.abs(x) / 90) ; // 端はゴムのように
+      d.dx = x;
+      if (!d.raf) d.raf = requestAnimationFrame(() => {
+        d.raf = 0; const k = ORDER.indexOf(ui.view);
+        ORDER.forEach((v, i) => { if (Math.abs(i - k) <= 1) sec(v).style.transform = `translate3d(calc(${(i - k) * 100}% + ${d.dx}px),0,0)`; });
+        if (d.nv) tabs.style.setProperty('--x', (d.ax + (d.bx - d.ax) * Math.min(1, Math.abs(d.dx) / W())) + 'px');
+      });
     }, { passive: false });
-    const stop = () => { if (!d) return; if (d.lock !== 'h') { d = null; return; } end(d.vx); };
+    const stop = () => {
+      const d = drag; drag = null; if (!d) return;
+      if (d.raf) cancelAnimationFrame(d.raf);
+      if (d.lock !== 'h') return;
+      tabs.classList.remove('mo-drag');
+      setTimeout(() => mainEl.classList.remove('mo-drag'), 0);
+      const w = W(), p = Math.abs(d.dx) / w, fast = Math.abs(d.vx) > 0.35 && Math.sign(d.vx) === -d.dir;
+      if (d.nv && (p > 0.28 || fast) && Math.sign(d.dx) === -d.dir) { slideTo(d.nv, 0); }
+      else { lay(ui.view, 0, true); upd(); }
+    };
     mainEl.addEventListener('touchend', stop); mainEl.addEventListener('touchcancel', stop);
-    // スワイプのあとの「タップ」を押したことにしない
     mainEl.addEventListener('click', e => { if (mainEl.classList.contains('mo-drag')) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
-})();
-}
+  addEventListener('resize', () => { if (isPg() !== root.classList.contains('pg')) setPg(); });
+  RM.addEventListener && RM.addEventListener('change', setPg);
+  new MutationObserver(() => { if (!mainEl.hidden) setPg(); }).observe(mainEl, { attributes: true, attributeFilter: ['hidden'] });
+  setPg();
+})();}
 </script>
 </body>
 </html>
