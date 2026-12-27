@@ -8,7 +8,7 @@
 <meta name="claude:search" content="夫婦ふたりの共通の出費を記録して、月末に折半の精算額を出すスマホ向け家計簿アプリ。テンキーで金額を入れるかレシートを撮影して読み取り、カテゴリと払った人を選んで保存し、明細の一覧、どちらがいくら振り込むかの精算、カテゴリ別と月別の集計を見られる。割り勘アプリや共有家計簿に近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Lora:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0b0b10);--ink:light-dark(#0b0b10,#f2f2f4);--sub:light-dark(#5c5c66,#a3a3ad);
@@ -634,7 +634,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '22';
+const APP_VERSION = '24';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -1245,9 +1245,17 @@ $('#prev').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, (ui.view ===
 $('#next').addEventListener('click', () => { ui.ym = shiftYM(ui.ym, (ui.view === 'stats' && ui.smode === 'year' ? 12 : 1) * 1); renderAll(); });
 
 function load() {
-  return api('loadAll').then(d => { take(d); $('#loading').hidden = true; document.querySelector('main').hidden = false; renderAll(); Q.flush(); })
+  // 起動を速く：前回のデータがあれば、まずそれをすぐ表示して、裏で最新を取りに行く
+  const main = document.querySelector('main');
+  let early = false;
+  if (LIVE && main.hidden) {
+    let c = null; try { c = JSON.parse(store.get('fklab-cache') || 'null'); } catch (e) {}
+    if (c && c.config && Array.isArray(c.entries)) { S = c; $('#loading').hidden = true; main.hidden = false; renderAll(); early = true; }
+  }
+  return api('loadAll').then(d => { take(d); $('#loading').hidden = true; main.hidden = false; if (!(ui.busy || ui.editId) || !early) renderAll(); Q.flush(); })
     .catch(err => {
       if (passNG(err)) return;
+      if (early && !(err && err.net)) { toast('最新のデータを読み込めませんでした：' + ((err && err.message) || err)); return; }
       // 電波が悪いとき：前回のデータで表示して、入力はできるようにする
       let c = null; try { c = JSON.parse(store.get('fklab-cache') || 'null'); } catch (e) {}
       if (err && err.net && c && c.config && Array.isArray(c.entries)) {
