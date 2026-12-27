@@ -741,7 +741,7 @@ const Demo = {
   unsettleMonth(ym) { this.st.settlements = this.st.settlements.filter(s => s.month !== ym); return this.out(); },
   readReceipt() { return new Promise(ok => setTimeout(() => ok({ amount: 2486, date: today(), store: 'ドラッグストア（デモの見本）', category: '日用品' }), 1200)); }
 };
-const APP_VERSION = '20';
+const APP_VERSION = '21';
 const passNG = err => /PASS_NG/.test((err && err.message) || String(err));
 // 応答がないときに画面が止まったままにならないよう、一定時間で打ち切る
 const LIMIT = { readReceipt: 60000, saveEntry: 45000 };
@@ -1586,23 +1586,23 @@ if (LIVE && !(store.get('fk-pass') || mem.pass)) askPass(''); else load();
         const dy = ch.getBoundingClientRect().top - snap.top; if (Math.abs(dy) > 1) scroller().scrollTop += dy;
         if (RM.matches) return;
         // 2) カテゴリの棒：前の月の長さから伸び縮み、金額は数字が動く
-        const T = 'width .5s cubic-bezier(.2,.9,.25,1)';
+        const T = 'width .85s cubic-bezier(.33,1,.68,1)';
         vs.querySelectorAll('.br').forEach((r, idx) => {
           const k = r.querySelector('.nm').textContent.trim(), bar = r.querySelector('.track i'), vb = r.querySelector('.v b'), o = snap.rows[k];
           const to = bar.style.width; bar.style.transition = 'none';
-          if (o) { bar.style.width = o.w; tween(vb, o.v, num(vb.textContent), 450); }
-          else { bar.style.width = '0%'; r.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: idx * 18, easing: 'ease-out', fill: 'backwards' }); }
+          if (o) { bar.style.width = o.w; tween(vb, o.v, num(vb.textContent), 750); }
+          else { bar.style.width = '0%'; r.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 80 + idx * 30, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'backwards' }); }
           void bar.offsetWidth; bar.style.transition = T; bar.style.width = to;
         });
         // 3) 月の合計の数字
-        const cb = vs.querySelector('.cap b'); if (cb && snap.cap) tween(cb, num(snap.cap), num(cb.textContent), 450);
+        const cb = vs.querySelector('.cap b'); if (cb && snap.cap) tween(cb, num(snap.cap), num(cb.textContent), 750);
         // 4) 選んだ棒が浮き上がる／前の棒は控えめに
         const nb = vs.querySelector('.bars button[aria-current=true] .stk'), ob = oldCur && vs.querySelector('.bars button[data-ym="' + oldCur + '"] .stk');
-        if (nb) nb.animate([{ opacity: .45, transform: 'scaleY(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)', transformOrigin: 'bottom' });
-        if (ob) ob.animate([{ opacity: 1 }, { opacity: .45 }], { duration: 260, easing: 'ease-out' });
-        const em = vs.querySelector('.bars button[aria-current=true] em'); if (em) em.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        if (nb) nb.animate([{ opacity: .45, transform: 'scaleY(.96)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.33,1,.68,1)' });
+        if (ob) ob.animate([{ opacity: 1 }, { opacity: .45 }], { duration: 520, easing: 'cubic-bezier(.33,1,.68,1)' });
+        const em = vs.querySelector('.bars button[aria-current=true] em'); if (em) em.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 60, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'backwards' });
         // 5) 「〇月のようす」の文章はふわっと入れ替え
-        const ins = vs.querySelector('.ins'); if (ins) ins.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+        const ins = vs.querySelector('.ins'); if (ins) ins.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.33,1,.68,1)' });
       });
     }, true);
   })();
